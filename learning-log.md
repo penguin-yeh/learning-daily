@@ -75,4 +75,5 @@
 2026-11-26 | 演算法: 矩陣快速幂 Matrix Exponentiation，加速線性遞迴（費波那契/泰波那契/鋪磁磚），全新分類（509/1137/790/552）| CS:APP: Ch.4 §4.5.9 Exception Handling | Linux: 第13週 Skip List（跳躍串列）與機率平衡資料結構，Btrfs extent_map 的 skiplist 實作案例（接續 11/25 的 per-CPU 計數器 Scalability 議題）
 主線: 三個領域今天都在示範善用已知的結構限制省掉原本必要的額外成本 | 2026-11-27 | 演算法: 二維矩陣的二分搜尋技巧，全域排序 1D 搜尋／階梯式搜尋／值域二分搜尋三種變形，全新分類（74/240/378/1428）| CS:APP: Ch.4 §4.5.10 PIPE Stage Implementations | Linux: 第13週 Linux 核心通用佇列 kfifo（Generic FIFO Queue），SPSC 無鎖設計與環狀緩衝區位元遮罩技巧（接續 11/26 的 Skip List，為「linked list, Queues, Maps, Binary Trees」項目中尚未深入的 Queues 一塊）
 2026-11-28 | 演算法: Union-Find（併查集）進階：按秩合併、路徑壓縮與攤銷複雜度 α(n)，全新角度（1061/721/1101/2316）| CS:APP: Ch.4 §4.5.11 Pipeline Control Logic（4.5 節最後一節，整合 hazard 控制邏輯）| Linux: 第13週 紅黑樹進階應用 Augmented Interval Tree（區間樹，lib/include/linux/interval_tree_generic.h 與 vm_area_struct 位址區間索引，接續 11/27 的 kfifo，完成「linked list, Queues, Maps, Binary Trees」主題）
+2026-11-29 | 演算法: 組合遊戲論 Nim 遊戲與 Sprague-Grundy 定理，全新分類（292/1908/294/1686）| CS:APP: Ch.4 §4.6 Summary（第四章總結，第4章完成）| Linux: 第14週 硬體與程式語言記憶體模型（Memory Model：Litmus Test／x86-TSO／ARM弱排序／DRF-SC，接續 11/28 完成的「linked list, Queues, Maps, Binary Trees」主題，進入第14週）
 <!-- LOG END -->
