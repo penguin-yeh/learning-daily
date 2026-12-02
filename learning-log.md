@@ -78,4 +78,5 @@
 2026-11-29 | 演算法: 組合遊戲論 Nim 遊戲與 Sprague-Grundy 定理，全新分類（292/1908/294/1686）| CS:APP: Ch.4 §4.6 Summary（第四章總結，第4章完成）| Linux: 第14週 硬體與程式語言記憶體模型（Memory Model：Litmus Test／x86-TSO／ARM弱排序／DRF-SC，接續 11/28 完成的「linked list, Queues, Maps, Binary Trees」主題，進入第14週）
 2026-11-30 | 演算法: 單調堆疊 Monotonic Stack，下一個更大/更小元素與面積/貪心構造變形（739/84/42/316）| CS:APP: Ch.5 §5.1 Capabilities and Limitations of Optimizing Compilers（第五章開篇，進入 Ch.5） | Linux: 第14週 Linux 核心 Copy-On-Write（COW）實作機制：fork() PTE write-protect 與 do_wp_page() reuse/copy 判斷（接續 11/29 完成的 Memory Model，進入 COW）
 主線: 三個領域今天都在用一套固定的抽象框架，把表面上形形色色的具體情境收斂成同一套規則處理 | 2026-12-01 | 演算法: 狀態機動態規劃 State Machine DP，股票買賣系列問題的統一框架，全新分類（121/122/123/188/309/714）| CS:APP: Ch.5 §5.2 Expressing Program Performance | Linux: 第14週 行動裝置上的嵌入式虛擬化：Hypervisor 類型與 ARM Virtualization Extensions（HYP 模式）（接續 11/30 的 COW，jserv Embedded Virtualization Applied in Mobile Devices）
+主線: 三個領域今天都在示範「用一層固定的抽象介面把底層細節包起來」 | 2026-12-02 | 演算法: 三路分割 Three-Way Partitioning／荷蘭國旗問題 Dutch National Flag，全新分類（75/905/324/2161）| CS:APP: Ch.5 §5.3 Program Example | Linux: 第14週 KVM 的使用者空間介面：/dev/kvm ioctl 協定與 vcpu 執行迴圈（接續 12/01 的嵌入式虛擬化，完成 Week14 虛擬化主題）
 <!-- LOG END -->
