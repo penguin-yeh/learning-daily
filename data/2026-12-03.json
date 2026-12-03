@@ -1,0 +1,112 @@
+{
+  "date": "2026-12-03",
+  "is_review": false,
+  "theme": "三個領域今天都在示範同一招——發現「這件事原本以為每次都要重新做，其實攤成一次或一批就夠了」：回溯法的剪枝提前砍掉不可能有效的子樹，不必真的展開；CS:APP 把迴圈不變量的函式呼叫搬到迴圈外只算一次；Linux SLUB／sheaves 把對 buddy system 的求助、或對單一物件的上鎖操作，攤成一批、一次處理，省掉逐次重複的代價。",
+  "algo": [
+    {
+      "topic": "回溯法 Backtracking 框架與剪枝（Pruning）技巧——以切割型問題為例",
+      "explanation_html": "<p>回溯法（Backtracking）本質上是在一棵「決策樹」上做深度優先搜尋：樹上每個節點代表一個部分解（目前已經做出的選擇組合），每條邊代表「做出下一個選擇」。走到某個節點時，若發現目前的部分解已經不可能延伸成合法解，就立刻停止往下走、退回父節點換下一個選擇——這個「退回」的動作就是「回溯」。標準框架是三個步驟：<code>choose</code>（做出一個選擇，修改狀態）→ <code>explore</code>（遞迴進入下一層）→ <code>un-choose</code>（撤銷剛才的選擇，把狀態還原成遞迴呼叫前的樣子，才能嘗試下一個選擇）。</p><div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#2f5f9e;\">狀態空間樹（State Space Tree）</b>　把所有可能的選擇序列畫成一棵樹，根節點是「什麼都還沒選」，每一層代表多做了一個決定；回溯法走訪的就是這棵樹，而「剪枝」就是提前判斷某個子樹整個沒有合法解，直接跳過，不必真的展開它。</div><p>與暴力解法的時間/空間複雜度比較：純粹暴力法通常是先把所有可能的候選組合「生成完整」再逐一檢查合法性，例如對長度 n 的分割問題先窮舉所有切法再過濾。若分支因子是 b、深度是 d，暴力法的時間複雜度是 O(b^d)，而且往往需要 O(b^d) 的額外空間先把候選全部存下來才能過濾。回溯法在建構過程中一邊檢查合法性，一旦發現某個「前綴」已經不可能合法就立刻停止往下展開，雖然 worst-case 上界仍然是 O(b^d)（因為最壞情況下每個分支都要走到底），但實際探索的節點數通常遠小於暴力法真正展開的笛卡兒積數量，而且空間複雜度只需要 O(d)（遞迴呼叫堆疊深度），不需要額外儲存所有候選。</p><p><b>例題一：17. Letter Combinations of a Phone Number</b>——輸入一串數字（2–9），每個數字對應 2 或 3 個字母（7 和 9 各對應 4 個字母），要求輸出所有可能的字母組合。這題每一個部分解都天然合法（任何字母組合都是有效輸出），沒有真正需要剪枝的無效狀態，回溯法在這裡等同於單純展開笛卡兒積：時間複雜度是 O(4^n · n)（n 為輸入長度，4 是最壞分支因子，乘上 n 是因為每個葉節點要花 O(n) 把字串複製進結果）。這是回溯法「最單純」的版本，用來對照後面需要剪枝的題目。</p><p><b>例題二：93. Restore IP Addresses</b>——輸入一串純數字字串，要求插入 3 個點把它切成 4 段，每段必須是 0–255 之間的合法數字，且不能有多餘的前導零（除非該段本身就是單獨的 \"0\"）。這題在每次選擇「這一段要切幾位數字（1~3 位）」之後，可以立刻檢查這一段是否合法（數值範圍、前導零），不合法就直接剪掉，不必等到切完 4 段才檢查——這是「剪枝式回溯」的典型範例：合法性檢查放在進入下一層遞迴之前，而不是放到葉節點才做。另一個常見剪枝是「提前算出剩餘字元數是否還夠湊出剩下的段數」：如果剩餘字元數大於 (剩餘段數)×3 或小於剩餘段數，這個分支必定沒有合法解，可以直接剪掉。</p><div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#2f5f9e;\">剪枝（Pruning）</b>　在遞迴函式真正往下一層呼叫之前，先用 O(1) 或 O(段落長度) 的簡單檢查排除掉已經確定不可能合法的分支，讓搜尋樹的「有效分支因子」遠小於理論上界，是回溯法效能的關鍵。</div><p>常見變形模式 A——子集 / 組合 / 排列的差異：這三種結構常被混用但本質不同。子集（Subsets）每個元素可選可不選，不計順序；組合（Combinations）從候選中選固定數量、不計順序、也不重複選同一個元素；排列（Permutations）計較順序，且通常每個元素只能用一次（除非題目允許重複使用候選集合，例如 Combination Sum 類題目）。三者的回溯模板幾乎相同（choose/explore/un-choose），差別只在於「遞迴時候選集合從哪個索引開始」（組合/子集從目前索引往後取，避免重複；排列則每層都要重新掃描「還沒被用過」的候選）與「是否允許重複使用同一個元素」。</p><p>常見變形模式 B——需要攜帶額外狀態才能正確回溯：<b>282. Expression Add Operators</b> 要求在一串數字字串中插入 <code>+</code>、<code>-</code>、<code>*</code> 運算子，使運算結果等於目標值。這題的回溯不能只靠「目前累積的結果」來做狀態，因為乘法的優先權比加減法高：如果上一步選的是 <code>*</code>，要能把上一次加上去的那個運算元「反悔」出來重新乘，所以必須額外攜帶 <code>prev</code>（上一個運算元，帶正負號）這個狀態，撤銷時才能正確還原成 <code>結果 - prev</code> 再做 <code>結果 - prev + prev * 新運算元</code> 的修正。時間複雜度上，切割數字字串本身就有約 2^(n-1) 種切法（n-1 個可能的切點，每個切或不切），每個切出來的段落之間還要選 3 種運算子之一，整體上界約是指數級的，但字串轉數字時一旦數值明顯超出範圍（或切出來的段落有不合法的前導零）就能立刻剪枝，大幅降低實際節點數。</p><p>常見變形模式 C——回溯法與 BFS 的取捨：<b>301. Remove Invalid Parentheses</b> 要求刪除最少數量的括號，使剩下的字串成為合法括號序列，並回傳所有可能的合法結果。用回溯法可以「嘗試刪除每一個括號」往下搜尋，但這樣天然找到的解不保證是刪除數量最少的，需要額外剪枝技巧（例如只刪除「右括號數量已經比左括號多」那段範圍內的括號、記錄上一個被刪除的位置避免生成重複解）才能同時兼顧「正確性」與「最少刪除數」。相對地，用 BFS 一層一層刪括號（第 0 層是原字串、第 1 層是刪 1 個括號的所有結果……），天然保證第一個找到合法解的那一層就是最小刪除數，不需要額外證明——這組對照示範了「同一個問題，回溯法需要額外剪枝技巧才能保證最優，而換個搜尋順序（BFS）反而讓最優性變成免費的」，是搜尋演算法設計上很值得記住的取捨。</p><div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#2f5f9e;\">記憶化（Memoization）</b>　若回溯法在不同路徑上會重複遇到完全相同的子問題狀態（例如 Restore IP Addresses 的「剩下字串 + 剩下段數」），可以把子問題的結果快取起來避免重算；但如果題目要求列出所有解（像本篇四題都是），記憶化通常只能加速「判斷是否存在解/計算解的數量」，不能直接省略「把每一條合法路徑真正走過一次」的開銷，因為每個解本身都要輸出。</div><p>面試官常見追問：(1) 「回溯法的時間複雜度怎麼算？」——答案是分支因子的深度次方 O(b^d)，但要強調這是沒有剪枝時的上界，有效剪枝後實際探索節點數可能遠小於此，很難給出更精確的通用公式，通常要針對題目具體分析剪枝條件能排除掉多少分支。(2) 「如何把遞迴版的回溯法改寫成迭代版？」——用一個顯式的 stack 模擬呼叫堆疊，stack 中每個元素存「目前狀態 + 下一個要嘗試的選擇索引」，彈出時若還有選擇沒試就先推回去、再推入做出新選擇後的子狀態，相當於手動管理原本由函式呼叫堆疊負責的 un-choose 時機。(3) 「這幾題可以用動態規劃取代嗎？」——如果只需要「是否存在解」或「解的數量」，部分子問題具有重疊性質（如 Restore IP Addresses）時可以；但如果像這四題一樣要求列出所有具體解，DP 的「狀態→單一最優值」模型沒辦法直接表示「所有路徑」，仍然需要回溯法（或 DP 記錄路徑後再還原）。(4) 「空字串或完全無解的輸入要怎麼處理？」——這是邊界測試的常見考點，例如 93 題輸入長度小於 4 或大於 12 時必定無解，可以在進入回溯之前就直接提前返回空陣列，不必浪費時間真正搜尋。</p>",
+      "derivation_html": "<p>以 93 題（Restore IP Addresses）為例做具體數字推導：IP 位址固定要切成 4 段，每段最多嘗試切 1、2、3 位數字，所以如果完全不做任何合法性剪枝，單純窮舉「每段切幾位」的組合數上界是分支因子 3、深度 4，也就是 3<sup>4</sup> = 81 種切法。但其中大部分切法切出來的段落數值會超過 255、或出現非法前導零，一旦在每一層切出一段就立刻檢查合法性（而不是等 4 段都切完才檢查），不合法的分支會在深度 1 或 2 就被剪掉，不會真的展開到深度 4——這就是為什麼即使 worst-case 上界只有 81 這麼小的題目，也值得用剪枝式寫法示範「提前檢查」與「事後過濾」在實際探索節點數上的差異：事後過濾一定會把 81 種切法都生成出來才知道哪些不合法，提前剪枝則讓每個不合法的前綴最多只付出 O(段落長度) 的檢查成本就被捨棄。</p>",
+      "problems": [
+        {
+          "id": "17",
+          "title": "Letter Combinations of a Phone Number",
+          "url": "https://leetcode.com/problems/letter-combinations-of-a-phone-number/",
+          "note": "最單純的回溯：每個部分解天然合法，等同展開笛卡兒積，時間 O(4^n·n)，空間 O(n)（遞迴深度＋暫存字串）。"
+        },
+        {
+          "id": "93",
+          "title": "Restore IP Addresses",
+          "url": "https://leetcode.com/problems/restore-ip-addresses/",
+          "note": "剪枝式回溯範例：每切一段立刻檢查數值範圍與前導零，worst-case 上界 O(3^4)＝81 種切法，實際展開遠小於此。"
+        },
+        {
+          "id": "282",
+          "title": "Expression Add Operators",
+          "url": "https://leetcode.com/problems/expression-add-operators/",
+          "note": "需要額外攜帶 prev（上一個運算元）才能正確處理乘法優先權的回溯，時間複雜度為指數級，靠數值範圍與前導零提前剪枝。"
+        },
+        {
+          "id": "301",
+          "title": "Remove Invalid Parentheses",
+          "url": "https://leetcode.com/problems/remove-invalid-parentheses/",
+          "note": "回溯法需要額外技巧才能保證最少刪除數；與 BFS 逐層刪除括號的做法對照，展示搜尋順序如何影響最優性證明的難度。"
+        }
+      ],
+      "tip_html": "<p>四題都屬於「全新分類」：過去 14 天內（11/19～12/02）教過的分類是回文分割 DP、差分陣列、Morris Traversal、Suffix Array、分治法逆序對計數、2D BIT、Kadane's Algorithm、矩陣快速幂、二維矩陣二分搜尋、Union-Find 進階、Nim／Sprague-Grundy、單調堆疊、狀態機 DP、三路分割，皆與回溯法框架不重疊，今天不算複習。</p>"
+    }
+  ],
+  "csapp": [
+    {
+      "chapter": "Ch.5",
+      "section": "5.4 Eliminating Loop Inefficiencies",
+      "explanation_html": "<p>延續 5.1–5.3 建立起來的基礎：書裡用 <b>CPE（Cycles Per Element，每處理一個元素平均花費的時鐘週期數）</b>這個指標，取代單純的大 O 分析來衡量程式的真實效能，並以 <code>combine1</code>——一個對向量做累加/累乘等操作的函式——當作後續一系列優化的起點。<code>combine1</code> 的時間複雜度已經是 O(n)（漸進意義上已經最優，畢竟至少要看過每個元素一次），但實測的 CPE 卻遠高於硬體理論上限，這說明「漸進複雜度相同，不代表常數因子一樣好」——5.4 要處理的正是第一個具體的常數因子浪費來源。</p><div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#b0561a;\">CPE（Cycles Per Element）</b>　每處理一個向量元素平均花費的時鐘週期數，用來捕捉大 O 分析完全看不到的「常數因子」差異，是本章一系列優化前後用來比較效果的量化指標。</div><p>具體的低效率點在哪裡：<code>combine1</code> 的 for 迴圈條件寫成 <code>i < vec_length(v)</code>，也就是每跑一次迴圈（總共 n 次）都重新呼叫一次 <code>vec_length(v)</code>。即使 <code>vec_length</code> 本身的實作只是 <code>return v->len;</code> 這種 O(1) 的欄位存取，編譯器在無法證明「這個呼叫沒有副作用、而且回傳值在整個迴圈期間都不會改變」之前，不能保證可以把它提到迴圈外面只算一次——必須每次迴圈都真的執行一次函式呼叫（包含呼叫/返回、可能的暫存器保存與堆疊操作）。</p><p>為什麼編譯器不敢自動做這件事：原則上 <code>v</code> 只是個指標，編譯器要保守地考慮(a) <b>記憶體別名（Memory Aliasing）</b>——如果 <code>*dest</code> 這個輸出位址剛好和 <code>v->len</code> 所在的記憶體重疊，那麼迴圈內部對 <code>*dest</code> 的寫入就可能改變了 <code>v->len</code>，這種情況下把 <code>vec_length(v)</code> 提到迴圈外只算一次就會產生錯誤結果；(b) 在分離編譯（separate compilation）的情況下，若 <code>vec_length</code> 定義在另一個目的檔，編譯器在編譯 <code>combine1</code> 這個檔案時完全看不到 <code>vec_length</code> 的函式本體，只能假設它可能有任意副作用，必須每次都老實呼叫；(c) 就算兩者在同一個檔案，像 <code>-O1</code> 這種較保守的最佳化等級也未必會做跨函式的別名分析與函式內嵌（inline）。</p><div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#b0561a;\">記憶體別名（Memory Aliasing）</b>　兩個看起來不同的變數或指標，實際上指向同一塊記憶體。編譯器只要不能排除別名的可能性，就必須保守地假設「寫入其中一個，另一個也可能被改到」，因而放棄許多看似明顯的優化機會。</div><p>具體的修正方式就是 <code>combine2</code>：把 <code>long length = vec_length(v);</code> 搬到迴圈外面，只算一次，迴圈條件改成 <code>i < length</code>。這種「把迴圈不變量（loop-invariant，也就是在所有疊代中計算結果都不會改變的運算）搬出迴圈，只計算一次」的手法稱為 <b>code motion（程式碼搬移）</b>，是一大類通用優化技巧的代表：不只限於函式呼叫，任何迴圈體內反覆計算、但結果不隨疊代索引改變的運算式（例如陣列基底位址、重複的乘法/除法、重複的記憶體讀取）都是 code motion 的候選對象。編譯器內部對應的優化通道（pass）通常稱為 LICM（Loop-Invariant Code Motion），在 GCC 與 LLVM 中都是標準優化之一。</p><p>但 code motion 並非無條件安全：只有在能夠證明該運算式真的是迴圈不變量時才合法。如果 <code>vec_length</code> 內部其實依賴了某個會在迴圈執行期間被其他程式碼修改的全域狀態，或者 <code>v</code> 這個指標在迴圈體內被重新賦值指向別的向量，那麼把呼叫提到外面就會得到錯誤結果。這正是為什麼「手動做這類優化」比「信任編譯器」更危險——人工優化時，程式設計者要自己負責證明「這真的是不變量」，而編譯器在無法證明時寧可保守、慢一點，也不會冒著算錯的風險去優化。</p><p>5.4 只是程式優化系列的第一步：緊接著 5.5 處理「減少函式呼叫次數」（例如把 <code>get_vec_element</code> 這種每次都要做邊界檢查的函式呼叫換成直接存取底層陣列），5.6 處理「消除不必要的記憶體讀寫」。三者疊加起來，才能讓 <code>combine</code> 系列函式的 CPE 持續下降——這一整串例子示範的優化心法是：漸進複雜度始終維持 O(n) 不變，但透過一連串局部、各自都可以單獨驗證正確性的轉換，常數因子不斷被壓低。</p><p>與面試/實務的關聯：這正是日常寫程式常犯的「迴圈條件裡藏著重複計算」陷阱的 C 語言版本。例如在 Python 的 <code>for</code> 迴圈條件裡呼叫 <code>len(some_list)</code>，或在 Java 對 <code>ArrayList</code> 呼叫 <code>.size()</code>，這些語言的容器通常本身就是 O(1) 回傳長度，代價遠比 C 的函式呼叫小；但如果把邊界條件換成「每次迴圈都重新對檔案呼叫 <code>.readlines()</code>」或「每次都對資料庫重新執行一次 <code>SELECT COUNT(*)</code>」，就會讓原本 O(n) 的迴圈直接退化成 O(n²) 甚至更糟——這正是 CS:APP 這一節想教的通用原則：找出迴圈裡隱藏的重複計算，搬到外面只算一次，這個原則不限於 C 語言，適用於任何語言、任何層級（從組合語言到 SQL）。</p><p>面試官常見追問：(1) 「這種優化在什麼情況下編譯器會自動幫你做？」——通常要 <code>-O2</code> 以上、而且編譯器能看到函式本體（同一個翻譯單元內，或透過 LTO 跨檔案做連結時最佳化）才有機會自動做跨函式的別名分析與 inline；在分離編譯又只開 <code>-O1</code> 的情況下，就必須靠程式設計者自己手動搬移。(2) 「為什麼漸進複雜度一樣，程式卻跑得差很多？」——因為大 O 分析本質上忽略常數因子，而 CPE 正是用來捕捉並量化這個常數因子的指標，這一整章都是在示範「漸進複雜度相同」與「實際效能相同」是兩件不同的事。(3) 「如果這個迴圈不變量其實有微小機率會在執行期間改變（例如多執行緒環境下另一條執行緒修改了 <code>v->len</code>），還能不能做這個優化？」——不能，這會牽涉到資料競爭（data race）與記憶體模型，是後續並行主題才會處理的範疇，在那之前的單執行緒假設下才能安心做 code motion。</p>",
+      "derivation_html": "<p>為什麼「漸進複雜度相同」卻值得特別分析常數因子：假設一次函式呼叫（含呼叫/返回與可能的暫存器保存）固定要花費 c 個時鐘週期，而迴圈主體本身（存取元素、做加法/乘法）每個元素要花費 k 個週期。<code>combine1</code> 每跑一次迴圈都呼叫一次 <code>vec_length</code>，所以總時間可以寫成 T1(n) = n·k + n·c；<code>combine2</code> 把呼叫搬到迴圈外，只呼叫一次，T2(n) = n·k + c。兩者的大 O 都是 O(n)（因為 c 和 k 都是不隨 n 變化的常數），單看漸進複雜度完全看不出差異；但攤銷到每個元素，<code>combine1</code> 多付出了接近 c 個額外週期的「函式呼叫稅」，<code>combine2</code> 的額外成本則被 n 攤薄到幾乎可以忽略——CPE 這個指標就是被設計出來捕捉這種「大 O 分析看不見、但實際執行時間差很多」的常數因子差異，也是本章選擇用 CPE 而不是單純用大 O 來比較一系列優化版本的根本原因。</p>",
+      "source_label": "CS:APP Ch.5 範例程式碼 combine1／combine2（Stanford CS107 講義逐字轉載自教科書）",
+      "source_url": "https://web.stanford.edu/class/archive/cs/cs107/cs107.1224/lectures/16/optimization-hantout.pdf",
+      "source_code": "void combine1(vec_ptr v, data_t *dest)\n{\n    *dest = IDENT;\n    for (long i = 0; i < vec_length(v); i++) {\n         data_t val;\n         get_vec_element(v, i, &val);\n         *dest = *dest OP val;\n    }\n}\n\n// move call to vec_length out of loop\nvoid combine2(vec_ptr v, data_t *dest)\n{\n    long length = vec_length(v);\n\n    *dest = IDENT;\n    for (long i = 0; i < length; i++) {\n         data_t val;\n         get_vec_element(v, i, &val);\n         *dest = *dest OP val;\n    }\n}",
+      "tip_html": "<p>查證過程：CMU 15-213 Fall 2015 課程網站（schedule.html）確認 Lecture 10「Code Optimization」的 Reading 欄位對應第 5 章，投影片（10-optimization.pdf／pptx）確實存在，但頁面上沒有任何該講座專屬的公開影片連結，只有一個需要帳號登入才能觀看的 Panopto「Videotaped lectures and recitations」總覽連結。另外查到一個網易公開課的鏡像頁面，但該頁正文自稱是 2015 Spring，連結卻又指向 f16 課表，學期資訊自相矛盾且非官方上傳，因此沒有採用。這一節仍然沒有可信的公開影片，只附上投影片 PDF 作對照，避免附上猜測性的連結（與 12/02 Ch.5 開篇那天查到的結論一致：同一講的內容）。</p>"
+    }
+  ],
+  "linux": [
+    {
+      "topic": "Slab 記憶體配置器：從 Bonwick 論文、SLUB 經典設計到新一代 Sheaves 批量快取",
+      "explanation_html": "<p>進度表第 15 週的第一個主題，承接第 14 週「虛擬記憶體管理、記憶體模型、虛擬化技術」（COW、Memory Model、嵌入式虛擬化、KVM）：那幾天講的是核心怎麼把實體記憶體「借給」行程或虛擬機，今天要講的 slab 配置器則是核心自己內部怎麼有效率地管理「給自己用」的小塊記憶體——像 <code>task_struct</code>、<code>inode</code>、<code>dentry</code>、<code>skbuff</code> 這類大小固定、而且配置/釋放頻率極高的核心物件。</p><div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#2c7357;\">kmem_cache</b>　核心裡「一種物件類型對應一個配置快取」的介面。例如所有 task_struct 共用一個名為 task_struct 的 kmem_cache，所有不超過 64 bytes 的通用小物件則共用 kmalloc-64 這個 kmem_cache，背後都是同一套 slab 機制在管理。</div><p>問題背景：頁配置器（buddy system）以「頁」（通常是 4KB）為最小配置單位，但大多數核心物件遠小於一頁，可能只有幾十到幾百 bytes。如果每次配置一個小物件都直接跟 buddy system 要一整頁，一來會造成嚴重的內部碎片（配置 64 bytes 卻鎖住整個 4096 bytes 的頁），二來 buddy system 的配置/合併操作本身有鎖與搜尋成本，對核心裡極度頻繁的小物件配置/釋放（網路封包處理、檔案系統 inode/dentry 翻動，每秒可能發生數百萬次）來說太慢。slab 配置器就是介於「物件請求」與「頁配置器」之間的一層，負責把整頁切成固定大小的物件，重複出借、重複回收。</p><p>概念起源：1994 年 Jeff Bonwick 在 USENIX 發表的論文把記憶體管理策略分成 sequential-fit、buddy、segregated-storage 三大類，slab 屬於 segregated-storage（依物件大小分類管理）。核心想法是幫「每一種物件類型」維護一個專屬 cache，cache 裡面有多個 slab，每個 slab 是一或多個連續頁面、被切成同樣大小的物件（buffer），物件之間用 freelist 串起來；更進階的設計是物件釋放後保留它「已建構」的狀態（建構子初始化過的欄位不用重新清零/重新設定），下次配置同類型物件時直接重用，省掉建構/解構的重複成本——這其實和 CS:APP 今天 §5.4 的 code motion 是同一種精神：「發現某件事反覆做沒必要，攤成一次做好、之後重複利用」。</p><p>Linux 歷史上存在三種實作：<b>SLOB</b>（簡化版，主打嵌入式/記憶體極度有限的場景，但容易產生外部碎片，已於 v6.4 移除）、<b>SLAB</b>（嚴格遵循 Bonwick 論文設計，有 per-CPU 與 per-NUMA-node 的物件佇列，已於 v6.8 移除）、<b>SLUB</b>（目前唯一保留的實作，拿掉 SLAB 的佇列設計，改成直接在物件本身的記憶體裡嵌入 freelist 指標，除錯能力更好、設計也更簡單）。可以透過 <code>/proc/slabinfo</code> 或 <code>slabtop</code> 觀察各個 cache 目前的物件數量與使用率。</p><div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#2c7357;\">Freelist（空閒鏈結）</b>　SLUB 不用額外的中介資料結構記錄哪些物件是空的，而是直接把「下一個空閒物件的位址」寫在每個空閒物件自己的記憶體開頭，所有空閒物件就這樣串成一條鏈結串列；配置時從鏈結串列頭拿一個，釋放時把物件接回鏈結串列頭，兩者都是 O(1)。</div><p>SLUB 經典（多年來穩定運作的）設計：每個 CPU 維護自己的 active slab 與 freelist（過去用 <code>struct kmem_cache_cpu</code> 代表），讓快速配置路徑完全不需要上鎖就能完成；每個 NUMA 節點維護 <code>kmem_cache_node</code>，裡面有 partial（部分使用中）與（開啟除錯時的）full slab 串列，在某個 CPU 本地的 slab 用完時提供補給；最後補給不夠才會向 buddy system 要新的頁面。這個「先查本地、再查節點、最後才找上層」的分層查找順序，本質上和前面教過的多核排程／per-CPU 計數器 scalability 設計是同一套思路：把最熱、最頻繁的路徑做成無鎖的 per-CPU 操作，只有真正不夠用時才付出跨 CPU/跨節點同步的代價。</p><p><b>核對撰寫當下最新進展（進階補充）</b>：直接檢視 torvalds/linux 目前 master 分支的 <code>mm/slub.c</code>，傳統的 <code>struct kmem_cache_cpu</code> 已經不存在了——取而代之的是 Vlastimil Babka 主導、較新的「sheaves（羊皮捆）」設計：<code>struct kmem_cache</code> 多了一個 <code>cpu_sheaves</code> 欄位，指向 per-CPU 的 <code>struct slub_percpu_sheaves</code>，裡面放的是 <code>main</code>／<code>spare</code>／<code>rcu_free</code> 三個 <code>struct slab_sheaf</code>（一個 sheaf 其實是一小批「預先準備好的物件指標陣列」，而不是像以前一樣直接操作單一 slab 的 freelist），另外 per-node 層級也多了 <code>struct node_barn</code> 集中管理整批的 full／empty sheaf。這個設計的目標是進一步降低網路封包收發（skb 配置/釋放是核心裡最熱的路徑之一）時每個物件都要做一次 local lock/unlock 的開銷，把「配置」這個動作從「操作單一 freelist 指標」變成「整批（batch）領一捆物件、整批歸還」——概念上和今天 CS:APP 把迴圈裡重複呼叫搬到外面只算一次完全呼應：都是先判斷「這件事其實不必每次都重新做」，然後攤成一次、一批來處理。</p><p>安全強化機制：<code>CONFIG_SLAB_FREELIST_HARDENED</code> 把 freelist 指標和「該 cache 專屬的隨機值與該指標自己的儲存位址」做 XOR 混淆後再存放，讓攻擊者就算透過 heap overflow 寫到了 freelist 欄位，也無法直接推算出下一個可控位址；<code>CONFIG_SLAB_FREELIST_RANDOMIZATION</code>（v4.8 引入）則是在建立新 slab 時打亂物件的初始排列順序，讓「連續配置的兩個物件在實體記憶體上緊鄰」變得不可預期，提高 heap feng-shui（刻意排列堆積佈局以達成漏洞利用）的難度。</p><p>Edge case：超過 kmalloc 固定大小 class 能覆蓋的範圍（目前上限是 <code>KMALLOC_MAX_CACHE_SIZE</code>，再往上到 <code>KMALLOC_MAX_SIZE</code>）的配置要求不會走 slab，而是直接走頁配置器的 <code>kmalloc_large()</code> 路徑——這麼大的配置用固定大小 class 反而浪費，直接整頁給它更合理。另一個 edge case 是帶有 <code>ctor</code>（建構子）的 cache：物件釋放後重用時，核心必須小心不要重複呼叫建構子去初始化那些「本來就該保留」的欄位（例如已經初始化好的 lock 結構），否則可能把正在使用中的狀態打亂。</p><p>面試/實務關聯：這正是經典面試題「設計一個 memory pool / object pool」的真實落地版本——固定大小 class、freelist 重用、分攤建構成本這三個想法，slab 配置器全都具備。面試官常見追問包括：「為什麼不要每次配置/釋放都直接呼叫系統配置器？」（答案就是攤銷成本、減少鎖競爭、提升 cache locality）；「如果你的 pool 用完了怎麼辦？」（對應到 SLUB 向上層 node partial list 或 buddy system 要更多頁的 fallback 機制）。另外 <code>/proc/slabinfo</code>／<code>slabtop</code> 是實務上診斷核心記憶體用量異常或疑似洩漏的重要工具，也常出現在「這台機器記憶體被誰吃掉了」的除錯情境中。</p>",
+      "derivation_html": "<p>kmalloc 的固定大小 class 設計本身就隱含一個關於內部碎片的數學取捨：如果 size class 嚴格按 2 的冪次（例如 32、64、128、256…）劃分，當一個配置請求剛好比上一個 class 的大小多 1 byte 時（例如請求 65 bytes，必須被配置到 128-byte 的 class），內部碎片比例是 (128-65)/128 ≈ 49%，幾乎浪費掉一半空間。更一般地，對嚴格 2 的冪 class，請求大小落在 (2^(k-1), 2^k] 區間內最糟的情況（剛好比 2^(k-1) 多 1）會讓碎片比例逼近 50%。這就是為什麼實務上的 kmalloc size class 不是只用嚴格 2 的冪，而是會在相鄰兩個冪次之間插入像 96、192 這類「中繼大小」的 class，把 worst-case 內部碎片壓低到遠小於 50%——這是 segregated-storage 這類配置器在設計 class 區間時必須面對的基本取捨：class 分得越細，內部碎片越小，但 cache 的數量與管理成本越高。</p>",
+      "source_label": "torvalds/linux (master) · mm/slub.c 約 L452–L497：struct node_barn／struct slab_sheaf／struct slub_percpu_sheaves／struct kmem_cache_node",
+      "source_url": "https://github.com/torvalds/linux/blob/master/mm/slub.c#L452-L497",
+      "source_code": "struct node_barn {\n\tspinlock_t lock;\n\tstruct list_head sheaves_full;\n\tstruct list_head sheaves_empty;\n\tstruct slab_sheaf *sheaf_partial;\n\tunsigned int nr_full;\n\tunsigned int nr_empty;\n};\n\nstruct slab_sheaf {\n\tunion {\n\t\tstruct rcu_head rcu_head;\n\t\tstruct list_head barn_list;\n\t\t/* only used to defer call_rcu() in unknown context */\n\t\tstruct llist_node llnode;\n\t\t/* only used for prefilled sheafs */\n\t\tstruct {\n\t\t\tunsigned int capacity;\n\t\t\tbool pfmemalloc;\n\t\t};\n\t};\n\tstruct kmem_cache *cache;\n\tunsigned int size;\n\tint node; /* only used for rcu_sheaf */\n\tvoid *objects[];\n};\n\nstruct slub_percpu_sheaves {\n\tlocal_trylock_t lock;\n\tstruct slab_sheaf *main; /* never NULL when unlocked */\n\tstruct slab_sheaf *spare; /* empty or full, may be NULL */\n\tstruct slab_sheaf *rcu_free; /* for batching kfree_rcu() */\n};\n\n/*\n * The slab lists for all objects.\n */\nstruct kmem_cache_node {\n\tspinlock_t list_lock;\n\tunsigned long nr_partial;\n\tstruct list_head partial;\n#ifdef CONFIG_SLUB_DEBUG\n\tatomic_long_t nr_slabs;\n\tatomic_long_t total_objects;\n\tstruct list_head full;\n#endif\n};",
+      "tip_html": "<p>查證過程：jserv 的 hackmd 筆記（linux-slab）確認主題與今天一致，涵蓋 Bonwick 論文、SLOB/SLAB/SLUB 差異、kmem_cache／kmem_cache_cpu／kmem_cache_node 的角色與安全強化機制。另外找到 jserv「Linux 核心設計」記憶體管理直播錄影筆記（linux-memory）裡確實有獨立的「slub/slab/slob」小節，但該筆記開頭列出的三段 YouTube 直播錄影涵蓋的是整堂記憶體管理課程，無法只靠筆記內容逐一核對哪一段影片對應到 slab 小節，為避免附上猜測性的時間戳或片段，這裡只附筆記連結、不附影片連結。親自查驗 torvalds/linux 目前 master 分支的 mm/slub.c／mm/slab.h 後確認：傳統教材與筆記常提到的 struct kmem_cache_cpu 已經被新的 sheaves 設計取代，這是撰寫當下（2026-12）的最新狀態，比多數現有筆記的版本更新，已在內文中特別標註。</p>"
+    }
+  ],
+  "sources": [
+    {
+      "label": "LeetCode 題目彙整（wisdompeak/LeetCode）",
+      "url": "https://github.com/wisdompeak/LeetCode"
+    },
+    {
+      "label": "CS:APP 筆記（章節架構參考）",
+      "url": "https://hackmd.io/@sysprog/CSAPP"
+    },
+    {
+      "label": "owlfox CS:APP 中文筆記",
+      "url": "https://hackmd.io/@owlfox/csapptw/%2FQXOhm8FgRqmSbhGlK52Dlw"
+    },
+    {
+      "label": "CMU 15-213 (Fall 2015) 第10講投影片：Code Optimization（對應 Ch.5，頁面無公開影片，只有需登入的 Panopto 總覽連結）",
+      "url": "https://www.cs.cmu.edu/afs/cs/academic/class/15213-f15/www/lectures/10-optimization.pdf"
+    },
+    {
+      "label": "CMU 15-213 Fall 2015 課程進度表原頁",
+      "url": "https://www.cs.cmu.edu/afs/cs/academic/class/15213-f15/www/schedule.html"
+    },
+    {
+      "label": "Stanford CS107 講義重製的 combine1／combine2 原始碼（CS:APP Ch.5 範例）",
+      "url": "https://web.stanford.edu/class/archive/cs/cs107/cs107.1224/lectures/16/optimization-hantout.pdf"
+    },
+    {
+      "label": "成大 Linux 核心設計課程進度表（第15週：slab 記憶體配置器）",
+      "url": "https://wiki.csie.ncku.edu.tw/linux/schedule"
+    },
+    {
+      "label": "jserv Linux 核心課程筆記：Slab 記憶體配置器",
+      "url": "https://hackmd.io/@sysprog/linux-slab"
+    },
+    {
+      "label": "jserv「Linux 核心設計」記憶體管理課程筆記（含 slub/slab/slob 小節）",
+      "url": "https://hackmd.io/@sysprog/linux-memory"
+    },
+    {
+      "label": "Jeff Bonwick, The Slab Allocator: An Object-Caching Kernel Memory Allocator, USENIX Summer 1994",
+      "url": "https://www.usenix.org/conference/usenix-summer-1994-technical-conference/slab-allocator-object-caching-kernel"
+    },
+    {
+      "label": "torvalds/linux · mm/slub.c（struct kmem_cache_node／slub_percpu_sheaves，約 L452–L497）",
+      "url": "https://github.com/torvalds/linux/blob/master/mm/slub.c#L452-L497"
+    },
+    {
+      "label": "torvalds/linux · mm/slab.h（struct slab／struct kmem_cache，約 L116–L240）",
+      "url": "https://github.com/torvalds/linux/blob/master/mm/slab.h#L116-L240"
+    }
+  ]
+}
