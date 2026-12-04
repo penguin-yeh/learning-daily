@@ -1,0 +1,100 @@
+{
+  "date": "2026-12-04",
+  "is_review": false,
+  "algo": [
+    {
+      "topic": "貪心可達性 Greedy Reachability：Jump Game 系列與其跳躍問題變形，全新分類",
+      "explanation_html": "\n<p>今天要講的是一整個家族的題型，先統稱它「<b>貪心可達性（Greedy Reachability）</b>」：給你一個陣列，每個位置上的數字代表「從這裡最多可以往前跳多遠」，問題變成「能不能跳到終點」或「最少要跳幾次才能到終點」。這類題乍看跟 DP 很像（因為狀態之間有遞移關係），但因為「能到達的範圍」具有單調性，所以存在遠比 DP 便宜的貪心解法——這正是面試官很愛問這題的原因：看你能不能從「狀態轉移」的思維，進一步看穿「單調不變量」。</p>\n<div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#2f5f9e;\">貪心演算法（Greedy Algorithm）</b>　每一步都做當下看起來最好的選擇，不回頭修正。貪心能保證全域最優的前提，通常需要證明「局部最優選擇不會讓你錯過更好的全域解」，也就是下面會講的 exchange argument。</div>\n<p><b>LeetCode 55 Jump Game</b> 的貪心解法只需要維護一個變數 <code>maxReach</code>，表示「目前已知最遠能走到的下標」。從左往右掃一次：如果當前下標 <code>i</code> 已經超過 <code>maxReach</code>，代表這個位置根本走不到，直接回傳 false；否則用 <code>maxReach = max(maxReach, i + nums[i])</code> 更新。掃完整個陣列如果都沒有提早失敗，就代表可以走到底。整個過程只需要一次線性掃描、一個變數，時間 O(n)、空間 O(1)。</p>\n<p><b>LeetCode 45 Jump Game II</b>（最少跳躍次數）則是在可達性之上，再疊加一層「分層 BFS」的思路，但完全不需要真的建圖跑 BFS。維護三個變數：<code>steps</code>（已跳次數）、<code>curEnd</code>（目前這一跳能到達的邊界）、<code>farthest</code>（在目前這一跳範圍內，往前多看一步能到達的最遠邊界）。掃描 <code>i</code> 從 0 到 n-2，持續更新 <code>farthest = max(farthest, i + nums[i])</code>；一旦 <code>i == curEnd</code>，表示這一層已經掃完了，必須再跳一次，於是 <code>steps += 1</code>、<code>curEnd = farthest</code>。這其實是把 BFS 的「一層一層往外擴張」用兩個指標模擬出來，不用佇列、不用額外空間。</p>\n<div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#2f5f9e;\">可達性不變量（Reachability Invariant）</b>　maxReach 這個變數在整個掃描過程中永遠代表「目前已確定可達的最遠位置」，它只會單調不減，這個「單調性」正是貪心能夠取代窮舉的關鍵數學性質。</div>\n<p>具體走一次 <code>nums = [2,3,1,1,4]</code>：i=0 時 nums[0]=2，maxReach 更新為 0+2=2；i=1 時 1&lt;=maxReach(2)，nums[1]=3，maxReach 更新為 1+3=4，這一步已經直接碰到終點（index 4）；i=2、i=3、i=4 都滿足 i&lt;=maxReach，掃完回傳 true。對應 Jump Game II：curEnd 從 0 開始，i=0 時 farthest=2，因為 i==curEnd(0)，steps=1，curEnd=2；i=1 時 farthest=4，i=2 時 farthest 維持 4（1+1=2+1=3 都小於4），因為 i==curEnd(2)，steps=2，curEnd=4，結束（curEnd 已經 &gt;= n-1）。答案是 2 跳。</p>\n<p>Edge case 務必留意三種：(1) <code>nums[0] == 0</code> 且陣列長度 &gt; 1，代表第一步就卡死，maxReach 永遠停在 0，第二輪 i=1 時 i&gt;maxReach 直接失敗；(2) 陣列長度為 1，題目通常視為「已經在終點」直接回傳 true／0 步，不需要進入迴圈；(3) 全部都是 0 的陣列（除了最後一格），只有長度剛好 1 才合法，否則必失敗——這個邊界在 LeetCode 討論區是最常被考官拿來追問的「你的程式碼有沒有先處理 n==1 再進迴圈」。</p>\n<p>跟暴力解法比較複雜度差距非常大：暴力解法是對每個位置嘗試所有可能的跳躍距離（1 到 nums[i] 格），遞迴展開成一棵樹，時間複雜度是指數級 O(2^n)（更精確地說接近跳躍選擇數的乘積），n 只要到 30 左右就會在面試現場直接跑不出來；改成記憶化／自底向上 DP（<code>dp[i]</code> = 到達 i 最少跳幾步，枚舉所有能跳到 i 的 j）是 O(n²) 時間、O(n) 空間，n=10⁴ 時是 10⁸ 次操作，在 1 秒時限內屬於勉強過關到超時的灰色地帶；貪心做法把「枚舉所有能跳到 i 的 j」這個內層迴圈，用「maxReach 單調不減」的性質直接省掉，變成 O(n) 時間、O(1) 空間，n=10⁷ 都能輕鬆處理。</p>\n<p>這個模式最常見的兩種變形，今天特別挑了跟 Jump Game 系列「同構」但題目外觀完全不像的兩題：<b>LeetCode 1326 Minimum Number of Taps to Open to Water a Garden</b> 和 <b>LeetCode 1024 Video Stitching</b>。兩題的共同套路是「把題目敘述的『覆蓋範圍』重新詮釋成『跳躍距離』」——1326 把每個水龍頭 i 能澆灌的區間 [i-ranges[i], i+ranges[i]] 轉換成一個陣列 <code>maxReach[i]</code>（從位置 i 出發最遠能被覆蓋到哪裡），轉換完之後就是一道標準 Jump Game II；1024 把每個影片片段 [start, end] 按起點分組、同起點只留最大終點，轉換後同樣變成 Jump Game II 的跳躍陣列。這種「找出問題背後的跳躍/可達性結構」的轉化能力，是比死記硬背模板更重要的面試能力。</p>\n<p>面試官常見追問：「如果要求印出實際路徑（不只是步數），要怎麼改？」（答案：額外記錄每個位置是從哪個位置跳過來的，掃描時記 parent 陣列，最後從終點往回還原）；「如果陣列很大、必須邊讀邊處理（streaming，不能先存成整個陣列）怎麼辦？」（答案：maxReach 的更新只依賴當前讀到的元素，天生就是 online algorithm，不需要回頭看之前的資料）；「如果 nums[i] 可以是負數怎麼辦？」（答案：這就不再是單純的 Jump Game，maxReach 不再單調，貪心失效，必須退回圖論最短路徑，例如 0-1 BFS 或 Dijkstra）。這幾個追問正好測試你是真的理解「為什麼貪心在這裡成立」，還是只是背了模板。</p>\n",
+      "derivation_html": "\n<p>貪心正確性的證明用的是典型的「交換論證法（exchange argument）」：假設存在一個比貪心更優的解，在某一步選擇了比 maxReach 更保守的跳躍距離，我們可以證明把這個保守選擇「換成」貪心的最大跳躍距離，新方案至少不會變差（因為可達範圍只會變大，不會變小），因此貪心解一定不劣於任何其他解——這就是為什麼「每步都跳到能跳的最遠處」不需要回溯驗證。</p>\n<p>複雜度的數字可以這樣推導：暴力回溯對每個位置 i 最多有 nums[i] 種選擇，最壞情況下（例如 nums 全是 n-1）展開成一棵深度 O(n)、分支因子 O(n) 的樹，時間複雜度上界是 O(n^n) 級別（通常文獻保守估計為 O(2^n)）；DP 解法中 <code>dp[i] = min(dp[j] + 1) for all j that can reach i</code>，外層 n 個位置、內層最壞要掃過之前所有 j，所以是 O(n²)；貪心解法把內層「掃過所有 j」的工作，透過「farthest 在外層迴圈往前掃描時順便算好」省掉，兩層迴圈合併成一層，降為 O(n)。這是一個「用不變量把雙層迴圈拆成一層」的典型複雜度下降模式，跟後面會出現的滑動窗口、單調隊列是同一個家族的技巧。</p>\n",
+      "source_label": "自行實作（通用貪心邏輯，非特定來源引用）",
+      "source_code": "# 自行實作（通用貪心邏輯，非特定來源引用）\ndef can_jump(nums: list[int]) -> bool:\n    \"\"\"LeetCode 55：O(n) 時間、O(1) 空間\"\"\"\n    max_reach = 0\n    for i, step in enumerate(nums):\n        if i > max_reach:\n            return False\n        max_reach = max(max_reach, i + step)\n    return True\n\n\ndef jump(nums: list[int]) -> int:\n    \"\"\"LeetCode 45：O(n) 時間、O(1) 空間\"\"\"\n    steps = cur_end = farthest = 0\n    for i in range(len(nums) - 1):\n        farthest = max(farthest, i + nums[i])\n        if i == cur_end:\n            steps += 1\n            cur_end = farthest\n    return steps\n",
+      "problems": [
+        {
+          "id": "55",
+          "title": "Jump Game",
+          "url": "https://leetcode.com/problems/jump-game/",
+          "note": "可達性判斷，貪心 maxReach O(n)/O(1)；暴力 DFS 展開為指數級"
+        },
+        {
+          "id": "45",
+          "title": "Jump Game II",
+          "url": "https://leetcode.com/problems/jump-game-ii/",
+          "note": "最少跳躍次數，雙指標分層貪心 O(n)/O(1)；naive DP 為 O(n²)/O(n)"
+        },
+        {
+          "id": "1326",
+          "title": "Minimum Number of Taps to Open to Water a Garden",
+          "url": "https://leetcode.com/problems/minimum-number-of-taps-to-open-to-water-a-garden/",
+          "note": "把澆灌區間轉換成跳躍陣列後即為 Jump Game II，O(n) 轉換 + O(n) 貪心"
+        },
+        {
+          "id": "1024",
+          "title": "Video Stitching",
+          "url": "https://leetcode.com/problems/video-stitching/",
+          "note": "把影片片段依起點分組取最大終點後轉換成跳躍問題，O(n+T)"
+        }
+      ],
+      "tip_html": "\n<p>延伸補充：這個「轉化成跳躍問題」的技巧也能處理 LeetCode 1024、1326 之外的題目，例如含「代價」的變形（每跳一步有不同代價）就不再是單純貪心，而要退回 DP 或 Dijkstra——這也是為什麼面試官喜歡在這題後面追加條件，觀察你能不能判斷「貪心還成立嗎」。</p>\n<p><b>動手做：</b>先不看上面的程式碼，自己手刻一次 <code>can_jump</code> 與 <code>jump</code>，刻完後拿 LeetCode 1326 的範例（n=5, ranges=[3,4,1,1,0,0]）手動轉換成跳躍陣列，驗證你轉換的邏輯跟程式碼跑出來的答案一致。</p>\n"
+    }
+  ],
+  "csapp": [
+    {
+      "chapter": "Ch.5",
+      "section": "5.5 Reducing Procedure Calls",
+      "explanation_html": "\n<p>上一次（12/03）講到 §5.4「消除迴圈低效率（Eliminating Loop Inefficiencies）」，核心招式是 code motion：把迴圈裡「每次執行結果都一樣」的運算搬到迴圈外面算一次。今天接著的 §5.5「減少程序呼叫（Reducing Procedure Calls）」講的是另一種迴圈裡的隱藏成本——<b>函式呼叫本身</b>。這一節要回答一個聽起來違反直覺的問題：為什麼一個看似無害的函式呼叫，會讓編譯器完全沒辦法做其他優化？</p>\n<div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#b0561a;\">Optimization Blocker（優化阻礙因素）</b>　CS:APP 用這個詞指稱「讓編譯器不敢做激進優化」的程式結構，函式呼叫與記憶體別名（aliasing）是書中點名的兩大阻礙因素。</div>\n<p>原因出在<b>記憶體別名（memory aliasing）</b>：編譯器在看到一次函式呼叫時，必須保守假設這個函式「可能會讀寫全域變數、可能會透過傳入的指標修改記憶體」，所以不能像對待一般運算式一樣，把呼叫結果快取起來重複利用，也不能隨意調動呼叫的順序。這跟 §5.4 討論的迴圈不變運算正好相反：迴圈不變運算編譯器可以安全地搬到迴圈外，但函式呼叫編譯器通常不敢這麼做，除非它能證明這個函式「純」（沒有副作用）。</p>\n<div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#b0561a;\">Memory Aliasing（記憶體別名）</b>　當編譯器無法確定兩個不同的記憶體存取路徑（例如兩個指標）是否指向同一塊記憶體時，就必須假設它們可能互相影響，這會強迫編譯器放棄許多本來可行的優化。</div>\n<p>CS:APP 用一組名為 <code>combine</code> 的函式家族逐步示範這個優化過程（原始碼見下方「📄 原始碼」區塊）。<code>combine1</code> 是最「資料抽象化」的寫法：每次迴圈都呼叫 <code>vec_length(v)</code> 檢查邊界、呼叫 <code>get_vec_element(v, i, &amp;val)</code> 取值。<code>combine2</code> 的改動很小但效果很大：把 <code>vec_length(v)</code> 的呼叫從迴圈內搬到迴圈外，只呼叫一次、存進一個區域變數 <code>length</code>，迴圈本身還是用 <code>length</code> 比較。這個改動合法的前提是：向量的長度在整個迴圈執行過程中不會被改變——如果迴圈內藏著任何可能改變向量長度的呼叫，這個優化就不安全。</p>\n<p><code>combine3</code> 更進一步，直接拿掉 <code>get_vec_element</code> 這個函式呼叫，改用 <code>get_vec_start(v)</code> 一次性拿到底層陣列指標 <code>data</code>，之後迴圈內直接用 <code>data[i]</code> 存取，徹底跳過每次呼叫都要做的邊界檢查與函式呼叫/返回（CALL/RET）開銷。這就是「減少程序呼叫」這個優化名稱的真正意思：不是叫你少寫函式，而是叫你在效能關鍵的內層迴圈裡，把能證明安全、能搬到迴圈外或能直接展開的呼叫都處理掉。</p>\n<p>這個優化的效果有多大，CS:APP 配套的 benchmark 給出了具體數字（見下方「🔢 數學推導」）：從 <code>combine1</code> 到 <code>combine3</code>，光是把兩次函式呼叫變成一次陣列存取，每元素週期數（CPE）就從 10 以上掉到 1 點多，差距超過 6 倍——而演算法本身的時間複雜度完全沒變，一直都是 O(n)，差的全是常數因子。這正是為什麼面試官喜歡拿「大 O 一樣但常數因子差很多」來考驗對效能的敏感度。</p>\n<p>要特別小心這個優化的適用邊界：如果向量長度在迴圈執行期間可能被其他執行緒修改（併發場景），或者 <code>vec_length</code> 本身有副作用（例如順便記錄一次呼叫次數的統計），把它搬出迴圈就會改變程式語意，這時編譯器不會（也不應該）幫你做這個優化，必須由程式設計者自行判斷安全性。這也是為什麼現代編譯器對函式呼叫做自動 inlining 時非常保守：只有在函式定義在同一個編譯單元內可見、不是遞迴、不是透過函式指標／虛函式呼叫的情況下，GCC 在 <code>-O2</code> 以上才會嘗試自動展開；跨檔案要靠連結時優化（LTO，<code>-flto</code>）才有機會。</p>\n<p>這個主題在實務上的延伸非常廣：C++ 社群常說的「zero-cost abstraction」（像 <code>std::vector::operator[]</code> 要跟裸陣列存取一樣快）背後靠的正是編譯器能把這層抽象函式呼叫完全 inline 展開、消除掉；反過來說，C++ 虛函式（virtual function）因為要透過 vtable 做動態分派，編譯器在編譯期根本不知道會呼叫哪個實作，所以幾乎不可能被 inline，這也是面試常問「為什麼 virtual function 比一般函式慢」的根本原因。§5.6「消除不必要的記憶體存取（Eliminating Unneeded Memory References）」會接著講：就算把呼叫都去掉了，<code>*dest = *dest OP val</code> 這種每次迴圈都讀寫記憶體的寫法還是有優化空間，那是明天接續的內容。</p>\n",
+      "derivation_html": "\n<p>CPE（Cycles Per Element，每元素週期數）的定義很直接：<code>CPE = 執行完整個向量運算總共耗費的 CPU 週期數 ÷ 向量長度 n</code>。對一個 O(n) 的迴圈來說，理論上 CPE 應該是一個跟 n 無關的常數，這個常數就是「每多處理一個元素，額外要付出的代價」。</p>\n<p>CMU 官方 benchmark（見下方原始碼區塊的連結）在同一台機器、同樣用 <code>-O2</code> 編譯、整數加總（int sum, \"isb\" 欄）的條件下量到：<code>combine1</code>（每次迴圈都呼叫 <code>vec_length</code> 與 <code>get_vec_element</code> 兩次函式呼叫）CPE 約 10.44；<code>combine2</code>（只把 <code>vec_length</code> 搬出迴圈，仍保留 <code>get_vec_element</code> 呼叫）CPE 降到約 6.04；<code>combine3</code>（兩個函式呼叫都換成直接陣列存取）CPE 降到約 1.62。換算下來，單是拿掉 <code>vec_length</code> 的重複呼叫就省下約 42% 的週期數，再拿掉 <code>get_vec_element</code> 又省下超過一半——這組數字具體量化了「函式呼叫開銷」在緊迴圈（tight loop）裡被放大 n 倍之後的真實代價：呼叫本身是 O(1) 的固定成本（push 參數、CALL、函式內部邊界檢查、RET），但因為它被放在一個執行 n 次的迴圈內，整體就從一次性的 O(1) 變成跟 n 成正比的額外負擔，這就是為什麼明明演算法複雜度沒變，實際執行時間卻能差到 6 倍以上。</p>\n",
+      "source_label": "andrew.cmu.edu 18-613 course code · combine.c（combine1 / combine2 / combine3）",
+      "source_url": "https://andrew.cmu.edu/course/18-613/code/13-optimization/opt/combine.c",
+      "source_code": "char combine1_descr[] = \"combine1: Maximum use of data abstraction\";\n/* Implementation with maximum use of data abstraction */\nvoid combine1(vec_ptr v, data_t *dest)\n{\n    long i;\n\n    *dest = IDENT;\n    for (i = 0; i < vec_length(v); i++) {\n\tdata_t val;\n\tget_vec_element(v, i, &val);\n\t*dest = *dest OP val;\n    }\n}\n\nchar combine2_descr[] = \"combine2: Take vec_length() out of loop\";\n/* Move call to vec_length out of loop */\nvoid combine2(vec_ptr v, data_t *dest)\n{\n    long i;\n    long length = vec_length(v);\n\n    *dest = IDENT;\n    for (i = 0; i < length; i++) {\n\tdata_t val;\n\tget_vec_element(v, i, &val);\n\t*dest = *dest OP val;\n    }\n}\n\nchar combine3_descr[] = \"combine3: Array reference to vector data\";\n/* Direct access to vector data */\nvoid combine3(vec_ptr v, data_t *dest)\n{\n    long i;\n    long length = vec_length(v);\n    data_t *data = get_vec_start(v);\n\n    *dest = IDENT;\n    for (i = 0; i < length; i++) {\n\t*dest = *dest OP data[i];\n    }\n}",
+      "tip_html": "\n<p>本節對應 CMU 15-213（Fall 2015）第 10 講「Code Optimization」，該講次教材涵蓋整個 CS:APP 第 5 章（排定日期 2015-10-01），目前只確認到公開的講義投影片，沒有找到可信、確認對應這一講內容的公開錄影連結（CMU 官方錄影存放在 Panopto，僅限該學期選課學生存取），因此這裡不附影片連結，只附投影片 PDF，避免附上未經核對、可能講次對不上的連結。</p>\n<p><b>動手做：</b>把上面的 combine1 / combine2 / combine3 存成同一份 <code>combine.c</code>，用 <code>gcc -O1 -S combine3.c</code> 跟 <code>gcc -O1 -S combine1.c</code> 分別產生組合語言，比較兩份輸出裡 <code>call</code> 指令出現的次數差異，實際驗證「減少程序呼叫」在組合語言層級長什麼樣子。</p>\n"
+    }
+  ],
+  "linux": [
+    {
+      "topic": "Linux 核心網路：Socket Layer 分層設計與 socket() 系統呼叫路徑",
+      "explanation_html": "\n<p>今天接續成大 Linux 核心課程進度表「第 15 週」在 12/03 教完的 Slab 記憶體配置器之後，進入該週的下一個主題：<b>Socket Layer</b>——也就是 CS:APP 第 10 章「一切皆為檔案描述字」這個理念，在網路子系統裡具體落地的樣子。11/19 我們教過 Unix I/O 把裝置、管線都包裝成檔案描述字，今天要看的是：一個 <code>socket()</code> 呼叫是怎麼從使用者空間，一路走進核心、變成一個可以 <code>read()</code>/<code>write()</code>/<code>poll()</code> 的檔案描述字的。</p>\n<p>Linux 核心網路堆疊在 socket 這一層，刻意分成兩個獨立的資料結構，這是今天最重要的設計概念：<b>struct socket</b>（BSD socket 層）負責跟協定無關的通用邏輯——它要跟 VFS 的 <code>struct file</code> 綁在一起，要維護等待佇列（wait queue）給 <code>select</code>/<code>poll</code> 用；<b>struct sock</b>（INET socket 層）則負責協定相關的狀態，例如 TCP 的連線狀態機、收送緩衝區。查看目前核心原始碼（<code>include/linux/net.h</code>），<code>struct socket</code> 的欄位只有 <code>state</code>、<code>type</code>、<code>flags</code>、<code>file</code>（指回 VFS 的檔案物件）、<code>sk</code>（指向對應的 <code>struct sock</code>）、<code>ops</code>（下面會講的分派表）與 <code>wq</code> 這幾項，刻意維持精簡，把所有協定相關的複雜度都推給 <code>struct sock</code> 去處理。</p>\n<div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#2c7357;\">proto_ops（協定操作分派表）</b>　struct socket 裡的 ops 欄位是一個指向 const struct proto_ops 的指標，裡面放了一整組函式指標（bind、connect、accept、sendmsg…）。這個設計跟 C++ 的 vtable 概念完全一樣：同一套 BSD socket API，底下可以插入 IPv4、IPv6、Unix domain socket 等完全不同的實作。</div>\n<p>Socket 要支援多種協定家族（<code>AF_INET</code>、<code>AF_INET6</code>、<code>AF_UNIX</code>…），核心用的是另一層分派表：<code>struct net_proto_family</code>。以 IPv4 為例，<code>net/ipv4/af_inet.c</code> 裡定義了 <code>inet_family_ops</code>，把 <code>.family = PF_INET</code> 與 <code>.create = inet_create</code> 綁在一起，開機時透過 <code>sock_register()</code> 註冊進一個以協定家族編號為索引的表。這樣一來，核心收到 <code>socket(AF_INET, ...)</code> 時，只需要用 <code>AF_INET</code> 當索引查表，就能找到對應的 <code>inet_create</code> 函式，完全不需要一長串 if-else 判斷協定家族——這正是前面 §4.5 教的「用固定的分派規則馴服異質狀況」這招，在網路子系統裡的具體應用。</p>\n<p>完整的 <code>socket()</code> 系統呼叫路徑（可對照下方「📄 原始碼」區塊）是這樣串起來的：使用者呼叫 <code>socket(2)</code> → 核心端的 <code>SYSCALL_DEFINE3(socket, ...)</code> 轉呼叫 <code>__sys_socket()</code> → 內部先呼叫 <code>__sys_socket_create()</code>（這一步會查剛剛講的 family 分派表，呼叫到 <code>sock_create()</code> → <code>__sock_create()</code>）→ <code>__sock_create()</code> 先用 <code>sock_alloc()</code> 配置一個空的 <code>struct socket</code> 並掛上 VFS 的 inode，再呼叫 family 對應的 <code>create</code> 函式（IPv4 就是 <code>inet_create()</code>，在 <code>net/ipv4/af_inet.c</code>，負責配置 <code>struct sock</code>、根據 <code>type</code>（<code>SOCK_STREAM</code>/<code>SOCK_DGRAM</code>）決定要掛 TCP 還是 UDP 的 <code>proto</code> 表）→ 最後 <code>__sys_socket()</code> 呼叫 <code>sock_map_fd()</code>，把配置好的 <code>struct socket</code> 包進一個新的檔案描述字，回傳給使用者。</p>\n<p>具體走一次 <code>socket(AF_INET, SOCK_STREAM, 0)</code>（建立 TCP client 常見寫法）：family=AF_INET 命中 <code>inet_family_ops</code>，type=SOCK_STREAM、protocol=0（代表「用這個 type 的預設協定」），<code>inet_create()</code> 內部會查 <code>inetsw</code> 表，找到 type=SOCK_STREAM 對應的預設協定是 <code>IPPROTO_TCP</code>，於是配置出的 <code>struct sock</code> 會掛上 TCP 的 <code>proto_ops</code>（<code>inet_stream_ops</code>）與 TCP 的狀態機初始狀態 <code>TCP_CLOSE</code>。</p>\n<p>幾個常被問到的邊界情況：如果傳入的 <code>family</code>／<code>type</code> 組合核心不支援，<code>sock_create()</code> 會回傳 <code>-EINVAL</code> 或 <code>-EAFNOSUPPORT</code>；如果對應的協定模組（例如某個比較少見的協定）還沒被載入，<code>__sys_socket_create()</code> 內部有一段「找不到就嘗試 <code>request_module()</code> 載入對應 kernel module 再重試一次」的邏輯，這也是為什麼第一次用某些協定時，<code>dmesg</code> 偶爾會看到核心自動載入模組的訊息。</p>\n<p>這個分層設計在實務上影響非常直接：因為 socket fd 骨子裡就是 VFS 的 <code>struct file</code>，所以 <code>epoll</code>／<code>io_uring</code> 可以用同一套機制同時監控檔案、管線跟網路連線；因為協定家族是透過分派表插入而不是寫死，<code>AF_VSOCK</code>（給虛擬機用的 socket）、<code>AF_UNIX</code> 才能用完全一樣的 API 共存；而每個 <code>struct net</code>（network namespace）又各自維護一份獨立的 <code>inetsw</code> 表與路由表，這就是 Docker／容器能讓每個容器看到「自己的一套網路卡跟 socket」的核心機制。面試官如果追問「為什麼 Linux 的網路程式碼能同時支援這麼多協定又不會變成義大利麵條式的 if-else」，答案就是今天講的這兩層分派表設計。</p>\n<p>Socket layer 再往下一層，就是真正承載封包資料的 <code>struct sk_buff</code> 與負責高效率收包的 NAPI 機制——這是下一次要接續的內容，今天先把「使用者呼叫到 socket 誕生」這一段打通。</p>\n",
+      "source_label": "github.com/torvalds/linux · net/socket.c L1816-L1836（__sys_socket／SYSCALL_DEFINE3(socket)）",
+      "source_url": "https://github.com/torvalds/linux/blob/master/net/socket.c#L1816-L1836",
+      "source_code": "int __sys_socket(int family, int type, int protocol)\n{\n\tstruct socket *sock;\n\tint flags;\n\n\tsock = __sys_socket_create(family, type,\n\t\t\t\t   update_socket_protocol(family, type, protocol));\n\tif (IS_ERR(sock))\n\t\treturn PTR_ERR(sock);\n\n\tflags = type & ~SOCK_TYPE_MASK;\n\tif (SOCK_NONBLOCK != O_NONBLOCK && (flags & SOCK_NONBLOCK))\n\t\tflags = (flags & ~SOCK_NONBLOCK) | O_NONBLOCK;\n\n\treturn sock_map_fd(sock, flags & (O_CLOEXEC | O_NONBLOCK));\n}\n\nSYSCALL_DEFINE3(socket, int, family, int, type, int, protocol)\n{\n\treturn __sys_socket(family, type, protocol);\n}",
+      "tip_html": "\n<p>延伸筆記：成大課程本週（第15週）指定教材裡，吳恩緯撰寫的《Linux 核心網路》系列第一章，正是從 socket layer（struct socket／struct sock 分工、系統呼叫 workflow）這個角度切入，內容與今天講的高度對應，可以搭配精讀；目前沒有找到 jserv 本人另外針對這個子主題錄製、且經確認內容相符的影片，因此 sources 裡附的是課程進度表原始條目與這份筆記，沒有附影片連結。</p>\n<p><b>動手做：</b>在一台 Linux 機器上執行 <code>strace -f -e trace=socket,bind,connect,close curl -s https://example.com &gt; /dev/null</code>，對照今天講的 <code>socket(AF_INET, SOCK_STREAM, ...)</code> 呼叫路徑，實際看一次系統呼叫印出的參數跟回傳的檔案描述字數字。</p>\n"
+    }
+  ],
+  "sources": [
+    {
+      "label": "LeetCode 題目彙整",
+      "url": "https://github.com/wisdompeak/LeetCode"
+    },
+    {
+      "label": "CS:APP 筆記（章節架構參考）",
+      "url": "https://hackmd.io/@sysprog/CSAPP"
+    },
+    {
+      "label": "owlfox CS:APP 中文筆記",
+      "url": "https://hackmd.io/@owlfox/csapptw/%2FQXOhm8FgRqmSbhGlK52Dlw"
+    },
+    {
+      "label": "CMU 15-213 (Fall 2015) 第10講投影片：Code Optimization（無可信公開錄影）",
+      "url": "https://www.cs.cmu.edu/afs/cs/academic/class/15213-f15/www/lectures/10-optimization.pdf"
+    },
+    {
+      "label": "CMU 15-213 Fall 2015 課程行事曆",
+      "url": "https://www.cs.cmu.edu/afs/cs/academic/class/15213-f15/www/schedule.html"
+    },
+    {
+      "label": "CMU combine.c 優化範例原始碼與 benchmark 結果",
+      "url": "https://andrew.cmu.edu/course/18-613/code/13-optimization/opt/combine.c"
+    },
+    {
+      "label": "成大資工 Linux 核心課程進度表（第15週）",
+      "url": "https://wiki.csie.ncku.edu.tw/linux/schedule"
+    },
+    {
+      "label": "Linux 核心網路筆記（吳恩緯）：Socket Layer",
+      "url": "https://hackmd.io/@rickywu0421/BJxD_3989"
+    },
+    {
+      "label": "Linux kernel source · net/socket.c",
+      "url": "https://github.com/torvalds/linux/blob/master/net/socket.c"
+    }
+  ]
+}
