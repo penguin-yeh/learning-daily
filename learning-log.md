@@ -81,4 +81,5 @@
 主線: 三個領域今天都在示範「用一層固定的抽象介面把底層細節包起來」 | 2026-12-02 | 演算法: 三路分割 Three-Way Partitioning／荷蘭國旗問題 Dutch National Flag，全新分類（75/905/324/2161）| CS:APP: Ch.5 §5.3 Program Example | Linux: 第14週 KVM 的使用者空間介面：/dev/kvm ioctl 協定與 vcpu 執行迴圈（接續 12/01 的嵌入式虛擬化，完成 Week14 虛擬化主題）
 主線: 三個領域今天都在示範「發現這件事原本以為每次都要重新做，其實攤成一次或一批就夠了」 | 2026-12-03 | 演算法: 回溯法 Backtracking 框架與剪枝 Pruning 技巧，切割型問題，全新分類（17/93/282/301）| CS:APP: Ch.5 §5.4 Eliminating Loop Inefficiencies | Linux: 第15週 Slab 記憶體配置器（SLAB/SLUB，含 sheaves 新設計，接續 12/02 完成的 Week14 虛擬化主題，進入 Week15）
 2026-12-04 | 演算法: 貪心可達性 Greedy Reachability，Jump Game 系列與區間覆蓋轉化跳躍問題變形，全新分類（55/45/1326/1024）| CS:APP: Ch.5 §5.5 Reducing Procedure Calls | Linux: 第15週 Linux 核心網路 Socket Layer 分層設計與 socket() 系統呼叫路徑（接續 12/03 的 Slab 記憶體配置器）
+主線: 三個領域今天都在示範「有額外保證才能省去逐次重複的昂貴操作」 | 2026-12-05 | 演算法: 計算幾何基礎，外積（Cross Product）判斷方向、共線與凸包 Monotone Chain，全新分類（1232/812/149/587）| CS:APP: Ch.5 §5.6 Eliminating Unneeded Memory References | Linux: 第15週 sk_buff 與封包接收路徑：NAPI 的中斷＋輪詢混合機制與 netif_receive_skb（接續 12/04 的 Socket Layer）
 <!-- LOG END -->
