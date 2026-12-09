@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-09",
+  "is_review": false,
+  "theme": "三個領域今天都在靠「重複使用已經算好或已經配置好的結果」來避免昂貴的重新計算或重新配置——Edit Distance DP 查表重用子問題解、CS:APP §5.10 把前幾節個別招式整理成一張可重複查閱的總表、PACKET_MMAP 讓同一批記憶體槽位在核心與使用者之間反覆回收使用而不必每次重新配置",
+  "algo": [
+    {
+      "topic": "字串轉換動態規劃 Edit Distance DP，二維狀態表與滾動陣列空間壓縮，全新分類",
+      "explanation_html": "<p>今天切換到一個全新的分類：<b>字串轉換動態規劃（Edit Distance DP）</b>。這類題目的共同骨架是「給兩個序列 <code>word1</code>、<code>word2</code>，允許對其中一個序列做某些局部操作，求把它變成另一個序列所需的最少操作數（或最大/最小某個目標函數）」。LeetCode 72《Edit Distance》是這個家族最純粹的代表：允許三種操作——插入一個字元、刪除一個字元、把一個字元替換成另一個字元，每次操作成本都是 1，求把 <code>word1</code> 變成 <code>word2</code> 的最少操作次數。這題在 Google 這類公司的白板面試裡出現率很高，原因是它同時測試「狀態定義能力」「邊界條件處理」跟「空間最佳化」三個獨立的技能點，而不是單純的套公式。</p>\n<p>狀態定義是整題的靈魂：令 <code>dp[i][j]</code> 表示「把 <code>word1</code> 的前 <code>i</code> 個字元，轉成 <code>word2</code> 的前 <code>j</code> 個字元，所需的最少操作數」。關鍵的遞推分兩種情況。若 <code>word1[i] == word2[j]</code>（用 1-indexed 比較最後一個字元），這兩個字元天生就對得上，完全不需要為它們花任何操作，問題直接退化成「把前 <code>i-1</code> 個字元轉成前 <code>j-1</code> 個字元」，也就是 <code>dp[i][j] = dp[i-1][j-1]</code>，一分錢都不用花。若兩字元不同，則必須在三個操作裡選一個：把 <code>word1</code> 的第 <code>i</code> 個字元刪掉（代價是 <code>dp[i-1][j] + 1</code>，刪完後剩下的部分要能把前 <code>i-1</code> 位配成前 <code>j</code> 位）；在 <code>word1</code> 第 <code>i</code> 位後面插入一個字元去匹配 <code>word2[j]</code>（代價是 <code>dp[i][j-1] + 1</code>，插入後 <code>word2</code> 前 <code>j</code> 位就配上了，只差前 <code>i</code> 位配前 <code>j-1</code> 位）；或者直接把 <code>word1[i]</code> 替換成 <code>word2[j]</code>（代價是 <code>dp[i-1][j-1] + 1</code>）。三者取最小值：<code>dp[i][j] = min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]) + 1</code>。</p>\n<div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#2f5f9e;\">最長共同子序列 LCS</b>　同樣是雙字串二維 DP、同樣的表格形狀，但遞推規則不同：LCS 只有「選或不選」，沒有替換這個選項，不符的字元時是 <code>dp[i][j] = max(dp[i-1][j], dp[i][j-1])</code>（取較大值，而不是加 1 取較小值）。Edit Distance 可以看成 LCS 的近親——兩者共享同一張二維表格的骨架，但 LCS 問的是「最長不動的共同部分」，Edit Distance 問的是「最少要動幾次」，所以替換操作讓 Edit Distance 比純粹的子序列問題多一個狀態轉移方向。</div>\n<p>邊界條件常常是面試時最容易疏漏、也最常被拿來追問的地方：<code>dp[i][0]</code>（<code>word2</code> 是空字串）必須等於 <code>i</code>，因為唯一能把前 <code>i</code> 個字元變成空字串的方法就是刪除 <code>i</code> 次；同理 <code>dp[0][j] = j</code>，因為要把空字串變成前 <code>j</code> 個字元只能插入 <code>j</code> 次；特例 <code>dp[0][0] = 0</code>（兩個空字串不需要任何操作）。這條邊界在實作時通常用一個 <code>(m+1) x (n+1)</code> 的表格、第 0 列與第 0 欄分別預先填好 <code>0,1,2,...</code> 來處理，如果漏填或填錯，整張表格都會系統性地偏移錯誤。</p>\n<p>跟暴力解法比較複雜度的落差非常戲劇化：如果不做任何記憶化，直接寫遞迴——「比對最後一個字元，相同就往左上角遞迴，不同就嘗試刪除/插入/替換三條分支分別遞迴，取最小值」——那麼每次字元不符就會分裂成 3 條子問題，而每條子問題最多把 <code>i+j</code> 這個「剩餘長度」減少 1，最深遞迴深度是 <code>m+n</code>，所以最壞情況的呼叫次數是 <code>O(3^(m+n))</code>，對 <code>m=n=20</code> 這種小輸入就已經是天文數字。而有記憶化（或等價的自底向上 DP）之後，狀態空間就只有 <code>(m+1)(n+1)</code> 格，每格的轉移是 <code>O(1)</code>，所以整題降到 <code>O(mn)</code> 時間——這正是動態規劃「用空間換時間、用記憶消除重複子問題」最乾淨的教科書案例。</p>\n<p>空間可以進一步從 <code>O(mn)</code> 壓到 <code>O(min(m,n))</code>：觀察遞推式，計算 <code>dp[i][j]</code> 只需要用到「上一列」（<code>dp[i-1][*]</code>）跟「這一列目前為止算出的值」（<code>dp[i][0..j-1]</code>），完全不需要保留兩列以前的資料。因此可以只開一個長度 <code>n+1</code> 的一維陣列，逐列覆寫；唯一要注意的陷阱是 <code>dp[i-1][j-1]</code>（左上角對角線的值）在覆寫 <code>dp[i][j-1]</code> 之後就會被蓋掉，所以實作上要在覆寫前先用一個暫存變數記住「左上角的舊值」，這是滾動陣列最容易寫錯的細節。更進一步，若固定讓較短的字串決定陣列長度（而不是看哪個字串先傳進來），就能保證空間複雜度確實是 <code>O(min(m,n))</code> 而不是 <code>O(max(m,n))</code>。</p>\n<p>這個題型有兩種常見的變形模式。第一種是「改變允許的操作集合或成本」：LeetCode 583《Delete Operation for Two Strings》只允許刪除（沒有插入、替換），本質上等價於求兩字串的 LCS 長度再換算刪除次數（<code>m + n - 2*LCS</code>）；712《Minimum ASCII Delete Sum for Two Strings》把「操作次數」換成「刪除字元的 ASCII 碼總和」，遞推結構完全一樣，只是取 min 的對象從常數 1 換成字元的 ASCII 值；現實世界中常見的 <b>Damerau-Levenshtein 距離</b>則是在三種操作外再加入「相鄰兩字元交換（transposition）」當作第四種操作，對應多一條轉移 <code>dp[i-2][j-2] + 1</code>（在兩字元確實是彼此相鄰交換的情況下），這正是現代拼字檢查器（抓打字時手指滑動造成的相鄰字母對調）真正在用的距離度量，而不是課本上單純的三操作版本。第二種變形模式是「表格形狀相同、但目標函數改成計數或可行性」，最具代表性的是 LeetCode 97《Interleaving String》：判斷字串 <code>s3</code> 是否可以由 <code>s1</code>、<code>s2</code> 交錯而成，狀態一樣是二維表格 <code>dp[i][j]</code>，但存的是布林值而非最小操作數，轉移規則變成「看 <code>s1[i]</code> 或 <code>s2[j]</code> 哪一個能接上 <code>s3[i+j]</code>、且對應的子狀態為真」——同一套二維 DP 骨架，換了狀態的語意跟轉移規則。</p>\n<p>面試官常見的追問有三層。第一層是「你能不能不只算出最少操作次數，還原出實際的操作序列（像 <code>diff</code> 工具那樣列出每一步要刪哪個字、插哪個字）？」答案是在填表時額外記錄每格是從哪個方向轉移過來的（上/左/左上），填完表後從 <code>dp[m][n]</code> 沿著記錄的方向往回走即可還原，但這需要 <code>O(mn)</code> 空間保留整張表，跟前面滾動陣列的空間最佳化互相牴觸。第二層追問正是這個矛盾的解法：「如果字串非常長，既要 <code>O(min(m,n))</code> 空間、又要還原完整編輯序列，怎麼辦？」——答案是 <b>Hirschberg's Algorithm</b>（見下方名詞框），用分治法同時從頭尾各做一次只存一列的 DP，找出中間那一列真正落在最優路徑上的切點，遞迴地對左右兩半分別求解，整體仍是 <code>O(mn)</code> 時間但只需 <code>O(min(m,n))</code> 空間完整還原路徑。第三層追問則是「這題跟生物資訊學有什麼關係？」——DNA/蛋白質序列比對用的 <b>Needleman-Wunsch 演算法</b>（全域比對）本質上就是帶權重版本的 Edit Distance，只是把「成本」換成「相似度分數」、把 min 換成 max，骨架完全相同，說明這套二維 DP 框架遠遠超出 LeetCode 的範圍，是真正通用的工程工具。</p>\n<div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#2f5f9e;\">Hirschberg's Algorithm</b>　一種用分治法把「需要 O(mn) 空間才能還原完整路徑」的動態規劃問題，壓低到 O(min(m,n)) 空間仍能完整還原最優解路徑的技巧：從左往右、從右往左各跑一次只存一列的 DP，兩者在正中間那一列的值相加，找出使總和最小（或最大）的切點，保證這個切點落在某條最優路徑上，再對左右兩半遞迴套用同樣手法。</div>\n<div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#2f5f9e;\">Needleman-Wunsch 演算法</b>　1970 年提出的生物序列全域比對演算法，用於比對兩條 DNA 或蛋白質序列的最佳對齊方式；其二維動態規劃表格與 Edit Distance 幾乎完全同構，只是把「操作成本」換成可正可負的「替換/插入/刪除分數（scoring matrix 與 gap penalty）」，求表格右下角的最大分數，是 Edit Distance 思路在生物資訊領域最經典的應用。</div>\n",
+      "derivation_html": "<p>狀態空間大小是 <code>(m+1) x (n+1)</code> 格，每格的轉移只看三個相鄰格外加一次字元比較，是 <code>O(1)</code> 操作，所以總時間是狀態數乘以每格轉移成本 <code>= O(mn) x O(1) = O(mn)</code>。對照暴力遞迴：每次字元不符都分裂成 3 條分支，相同就只分裂成 1 條分支，最壞情況下（兩字串完全沒有任何字元相同）每一層都分裂成 3 條，遞迴深度最深是 <code>m+n</code>（每次遞迴至少讓 <code>i+j</code> 減少 1），所以呼叫次數的上界是 <code>3^(m+n)</code>——這就是為什麼 DP 版本是指數到多項式的落差。空間方面，若用完整二維表格是 <code>O(mn)</code>；但計算 <code>dp[i][j]</code> 只用到第 <code>i-1</code> 列跟第 <code>i</code> 列目前算到的部分，所以只保留一維陣列（長度 <code>min(m,n)+1</code>，讓較短的字串決定陣列長度）即可把空間壓到 <code>O(min(m,n))</code>，推導的關鍵在於「狀態轉移只往回看一列＋一個對角線值」這個局部性。</p>",
+      "source_label": "wisdompeak/LeetCode · Dynamic_Programming/072.Edit-Distance/Readme.md",
+      "source_url": "https://github.com/wisdompeak/LeetCode/blob/master/Dynamic_Programming/072.Edit-Distance/Readme.md",
+      "source_code": "此题类似097.Interleaving String，用DP来实现两个数组的某项功能关系。用dp[i][j]分别表示数组A取前i位、数组B取前j位时的目标函数（所需的最小edit次数），想办法找出其与dp[i-1][j]或dp[i][j-1]或dp[i-1][j-1]或以上所有的递推关系。\n\n综上，粗浅的递推关系很容易写出来（以1为index的起点）：\nfor (int i=1; i<=n1; i++)\n for (int j=1; j<=n2; j++)\n {\n     if (word1[i]==word2[j])\n        dp[i][j]==dp[i-1][j-1];\n     else\n        dp[i][j]=min(min(dp[i-1][j],dp[i][j-1]),dp[i-1][j-1])+1;     \n }\n输出的结果是dp[n1][n2]。\n\n边界条件：dp[i][0]=i（for all i），dp[0][j]=j（for all j），dp[0][0]=0。",
+      "problems": [
+        {
+          "id": "72",
+          "title": "Edit Distance",
+          "url": "https://leetcode.com/problems/edit-distance/",
+          "note": "經典三操作版本（插入/刪除/替換），二維 DP，時間 O(mn) 空間可壓到 O(min(m,n))"
+        },
+        {
+          "id": "583",
+          "title": "Delete Operation for Two Strings",
+          "url": "https://leetcode.com/problems/delete-operation-for-two-strings/",
+          "note": "只允許刪除，等價於先求 LCS 再換算刪除次數 m+n-2*LCS，時間 O(mn) 空間 O(mn)"
+        },
+        {
+          "id": "712",
+          "title": "Minimum ASCII Delete Sum for Two Strings",
+          "url": "https://leetcode.com/problems/minimum-ascii-delete-sum-for-two-strings/",
+          "note": "目標函數從操作次數換成刪除字元的 ASCII 碼總和，遞推結構相同，時間 O(mn) 空間 O(mn)"
+        },
+        {
+          "id": "97",
+          "title": "Interleaving String",
+          "url": "https://leetcode.com/problems/interleaving-string/",
+          "note": "同一張二維表格骨架，狀態改成布林值、轉移改成檢查字元能否接上 s3，時間 O(mn) 空間可壓到 O(n)"
+        }
+      ],
+      "tip_html": "<p>面試常見的陷阱是：看到「刪除／插入／替換」就反射性地套用完整的 Edit Distance 三操作遞推式，但像 583、712 這種「只允許刪除」的變形，其實不需要替換這條轉移——用 LCS 的思路反而更乾淨；真的需要替換時才用完整版。另外，Damerau-Levenshtein（多一種相鄰字元交換操作）跟標準 Edit Distance 在 LeetCode 上沒有對應題號，但在真實的拼字檢查器、搜尋引擎的查詢糾錯（query spell correction）裡是更常用的距離度量，面試官若追問「你知道還有哪些變形」，這是一個展現廣度的好答案。</p>"
+    }
+  ],
+  "csapp": [
+    {
+      "chapter": "Ch.5",
+      "section": "5.10 Summary of Results for Optimizing Combining Code",
+      "explanation_html": "<p>延續 12/08 教過的 <b>§5.9 Enhancing Parallelism（提升平行性）</b>，今天進入 <b>§5.10 Summary of Results for Optimizing Combining Code（優化合併運算程式碼的成果總結）</b>——這是 CS:APP 第五章從 §5.4 到 §5.9 一路鋪陳的所有合併運算（combining code）優化技巧的收束點。這一節的性質跟前面每一節都不一樣：前面每一節都在介紹「一個新招式」（消除迴圈低效率、減少函式呼叫、消除不必要的記憶體存取、理解現代處理器、迴圈展開、提升平行性），§5.10 則是把這些招式套用在同一個基準測試函式（書中的 <code>combine4</code> 系列）上，分別對整數加法、整數乘法、浮點加法、浮點乘法四種組合，把每一招改善後的 CPE（每元素週期數）整理成一張總表，讓讀者一眼看出「哪些招式真正有效、哪些招式對哪種運算類型有效、極限大概落在哪裡」。</p>\n<p>要讀懂這張總表，必須先掌握前幾節建立的兩個獨立優化軸線。第一個軸線是<b>打斷資料相依鏈</b>：§5.9 教過的重結合（reassociation）跟多個獨立累加器（separate accumulators），目的是把 CPE 從「延遲界限」往「吞吐量界限」推進——這一招直接處理的是「下一步要等上一步算完才能開始」這個根本限制。第二個軸線是<b>降低每輪迴圈的管理開銷</b>：§5.8 的迴圈展開（loop unrolling），把迴圈計數、邊界檢查、跳轉指令攤到更多筆資料元素上，但如果展開時沒有同時增加獨立的累加器（書中稱為 <code>unroll2a_combine</code> 那種「展開但仍用單一累加器」的寫法），相依鏈長度完全沒有縮短，對大部分運算幾乎沒有幫助——這正是 §5.9 一開頭就示範過的「常見誤區」。§5.10 的總表把這兩條軸線交叉比對，讓讀者看清楚：純展開（軸線二）跟純重結合/多累加器（軸線一）是兩件獨立的事，只展開不夠、只加累加器也不是最優，真正把兩者<b>同時</b>套用（書中標記為 <code>unroll2x2</code>、<code>unroll4x4</code> 之類、同時展開並搭配對應數量的獨立累加器）才能疊加兩邊的好處。</p>\n<div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#b0561a;\">函式單元 Functional Unit</b>　CPU 執行單元內部負責實際進行某一類運算（例如整數加法器、整數乘法器、浮點加法器）的硬體電路。每種函式單元有自己的延遲（算一次要幾個週期）跟發出頻率（每個週期能接受幾個新的運算請求），這兩個數字合起來決定了前面講過的延遲界限與吞吐量界限；一台處理器裡同一種函式單元通常不只一個，這也是為什麼多個獨立累加器能夠真正平行運作、吃到額外加速的硬體前提。</div>\n<p>整理總表時，作者特別強調一個容易被忽略的事實：<b>浮點數的重結合跟整數的重結合，背後的正確性保證完全不同</b>。整數加法跟乘法在數學上滿足結合律（在沒有溢位的前提下，<code>(a+b)+c</code> 跟 <code>a+(b+c)</code>保證得到一模一樣的位元結果），所以編譯器理論上可以自己做這個重排；但 IEEE 754 浮點數加法跟乘法<b>不保證結合律</b>——因為每一步運算都可能需要捨入（見 Ch.2 §2.4.4 教過的 Rounding），不同的運算順序累積出的捨入誤差可能不同，結果可能有極細微的差異。正因如此，即使在 <code>-O2</code>／<code>-O3</code>，GCC 預設也<b>不會</b>自動幫浮點程式碼做重結合或拆成多個累加器——這違反了「編譯器優化前後必須得到完全相同結果」的保守原則，唯有程式設計師自己明確判斷「這點誤差可以接受」之後手動改寫（或是加上 <code>-ffast-math</code> 這類放寬 IEEE 語意的旗標），才能讓浮點程式碼享受到跟整數程式碼一樣的平行化加速。這也解釋了為什麼這一整章的優化技巧，即使到了 2020 年代、編譯器已經非常聰明，依然需要工程師手動介入才能榨出來——不是編譯器笨，而是它被 IEEE 754 的語意鎖住了手腳。</p>\n<p>總表呈現出的另一個重要趨勢是<b>邊際效益遞減</b>：從單一累加器推進到兩個累加器，通常能看到接近倍數的改善；但繼續往四個、八個累加器增加時，改善幅度會明顯趨緩，直到碰到某個處理器硬體本身的天花板——這呼應了 §5.7 定義的吞吐量界限：一旦累加器數量超過「硬體能夠真正同時服務的平行運算數」（受限於函式單元的數量，以及更底層的指令發出頻寬、暫存器數量），繼續加累加器不但沒有額外好處，還可能因為同時維護太多活著的暫存器（<b style=\"color:#b0561a;\">暫存器壓力 Register Pressure</b>　當程式同時需要保留的活變數數量超過處理器實體暫存器的數量時，編譯器被迫把部分變數「溢出」存回記憶體堆疊，這些額外的存取反而會拖慢程式——跟原本想靠累加器打斷相依鏈的目的背道而馳）導致效能不進反退。更底層的實體限制（例如記憶體讀取埠的數量）要等到後面幾節才會正式量化，但 §5.10 的總表數字本身已經可以讓讀者直觀看出「改善曲線在某處會開始平緩下來」這個現象，為後面幾節埋下鋪陳。</p>\n<p>這一節也隱含示範了一套完整的效能優化方法論，跟面試中常被問到的「系統效能調校」題型高度相關：先用組語或效能計數器量出目前的 CPE（而不是憑感覺猜），對照理論的延遲界限／吞吐量界限判斷「現在卡在哪一邊」，針對卡住的那一邊挑對應的招式（相依鏈太長就打斷相依鏈、迴圈管理開銷太重就展開迴圈），改寫後重新量測、確認改善幅度跟理論預期吻合，而不是改完就直接相信「應該會變快」。這種「量測→對照理論界限→有針對性地改寫→再量測」的循環，比死記任何單一優化招式本身更重要，也是為什麼 CS:APP 選擇用一整節篇幅做總結表格，而不是讓讀者讀完 §5.9 就以為學完了。</p>\n<p>最後，§5.10 的總表也為下一節 §5.11 Some Limiting Factors 埋下問題：即使同時用了重結合、多累加器、迴圈展開，總表上仍有一條清楚看得出來、碰不破的下限——這條下限從何而來（是暫存器數量？是函式單元個數？還是記憶體系統本身的頻寬？）正是後面幾節要正式拆解的題目，§5.10 的角色是先用實測數據讓讀者「親眼看到」這條下限確實存在，再在後續章節給出硬體層級的解釋。</p>\n",
+      "tip_html": "<p>§5.10 的總表數字本身雖然沒有在這裡逐一列出（避免抄錄沒有把握完全正確的具體數值），但掌握的重點應該是「趨勢」而不是背誦某個版本的確切 CPE：單一累加器卡在延遲界限、純展開幾乎無效、重結合／多累加器能大幅逼近吞吐量界限、但累加器數量超過硬體能承受的平行度之後邊際效益會迅速消失。下一節 §5.11 Some Limiting Factors 會接著處理「這條下限到底從哪裡來」，之後的 §5.12 則會把它具體量化成記憶體系統（load/store 功能單元數量）造成的門檻。</p>"
+    }
+  ],
+  "linux": [
+    {
+      "topic": "PACKET_MMAP：封包擷取的零拷貝環狀緩衝區機制",
+      "explanation_html": "<p>延續 12/08 教過的「Kernel Packet Capture Technologies」總覽（Éric Leblond 在 Kernel Recipes 2015 的投影片，概覽了 <code>AF_PACKET</code>、<code>PACKET_MMAP</code>、<code>AF_XDP</code>、eBPF socket filter 等各種封包擷取技術），今天深入其中最經典、也是 <code>tcpdump</code>／<code>libpcap</code> 高效能擷取模式底層真正在用的機制：<b><code>PACKET_MMAP</code></b>。這是 <code>AF_PACKET</code> socket 的一種進階模式，讓核心把收到的封包直接寫進一塊使用者空間也能用 <code>mmap()</code> 映射到的共享環狀緩衝區，省掉「每收一個封包就要呼叫一次 <code>recv()</code>」的系統呼叫開銷。</p>\n<p>先理解它要解決的具體痛點：用最單純的 <code>AF_PACKET</code> socket 搭配 <code>recv()</code> 擷取封包，每收一個封包都要跨一次使用者/核心邊界——一次系統呼叫把封包資料從核心的 socket buffer 複製到使用者傳入的緩衝區，如果還想拿精確的收包時間戳記，甚至要再呼叫一次（取得 timestamp 的系統呼叫）。在 10Gbps 甚至更高速的網路介面上，封包速率可以輕易達到每秒數百萬個，每個封包都要付出「系統呼叫 context switch + 一次記憶體複製」的固定成本，這筆開銷會迅速壓垮使用者空間程式，這正是 12/05～12/07 一路鋪陳下來的 <code>sk_buff</code>／NAPI／NIC 收包路徑，最終要交棒給使用者空間時會撞上的瓶頸。</p>\n<p><code>PACKET_MMAP</code> 的核心想法是把「複製＋系統呼叫」換成「共享記憶體＋輪詢一個狀態位元」。使用流程是：先用 <code>socket(PF_PACKET, mode, ...)</code> 建立原始封包 socket；接著呼叫 <code>setsockopt()</code>，帶入 <code>PACKET_RX_RING</code>（擷取方向）或 <code>PACKET_TX_RING</code>（傳送方向），參數是一個 <code>struct tpacket_req</code>，裡面指定 <code>tp_block_size</code>（每個記憶體區塊大小）、<code>tp_block_nr</code>（區塊數量）、<code>tp_frame_size</code>（每個封包槽位大小）、<code>tp_frame_nr</code>（槽位總數）；最後呼叫一次 <code>mmap()</code>，就能把整個環狀緩衝區一次性映射進使用者空間的位址空間，之後核心收到封包時會直接把資料寫進這塊共享記憶體的某個槽位，使用者程式完全不需要系統呼叫就能直接讀到封包內容。</p>\n<div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#2c7357;\">零拷貝 Zero-Copy</b>　泛指資料在核心與使用者空間之間傳遞時，不需要額外的記憶體複製動作，而是讓兩邊直接存取同一塊實體記憶體。<code>PACKET_MMAP</code> 透過 <code>mmap()</code> 把核心配置的環狀緩衝區映射進使用者位址空間達成零拷貝；但要注意這裡省掉的是「核心→使用者」這一次複製，封包從 NIC DMA 進記憶體、經過 <code>sk_buff</code> 處理的那段路徑仍然存在，零拷貝只解決了收包路徑的最後一哩。</div>\n<p>環狀緩衝區的實際排列方式是「區塊（block）裡面裝多個槽位（frame）」兩層結構：每個區塊是一段實體連續的記憶體，槽位不能跨越區塊邊界，核心文件給的範例是區塊大小 4096 bytes、槽位大小 2048 bytes、4 個區塊，算出來整個環有 8 個槽位可以輪流使用。每個槽位最前面是一個 <code>struct tpacket_hdr</code>，裡面有一個狀態欄位 <code>tp_status</code>，核心跟使用者空間之間完全靠這個狀態欄位協調——不需要任何鎖：<code>TP_STATUS_KERNEL</code>（值為 0）代表「這個槽位目前歸核心所有，裡面可能還是舊資料或空的」；<code>TP_STATUS_USER</code>（值為 1）代表「核心已經把一個新封包完整寫進這個槽位，使用者可以讀了」。使用者讀完封包內容之後，要把 <code>tp_status</code> 寫回 <code>TP_STATUS_KERNEL</code>，把這個槽位的所有權還給核心，讓核心可以在環上繼續往前收下一輪封包。</p>\n<p>讀取迴圈的邏輯非常精簡，核心文件〈Capture process〉一節直接示範了這個輪詢判斷：</p>\n<p>這行程式碼的意思是——如果目前要讀的槽位狀態還是 <code>TP_STATUS_KERNEL</code>（核心還沒把新封包寫進來），就呼叫 <code>poll()</code> 等待（有逾時保護，避免永久卡住）；一旦狀態變成 <code>TP_STATUS_USER</code>，使用者空間就可以直接讀槽位裡的資料，完全不必再觸發任何系統呼叫。這正是「大多數封包不需要系統呼叫」的關鍵：只有在環已經空了、真的需要等待新封包時，才會呼叫一次 <code>poll()</code>；只要環裡還有已經標記成 <code>TP_STATUS_USER</code> 的槽位，使用者程式可以連續讀好幾個封包都不用再進核心。</p>\n<p>這個狀態位元協定要正確無誤地運作，背後其實隱含了一個容易被忽略的<b>記憶體排序（memory ordering）</b>要求：核心必須先把完整的封包資料寫進槽位，然後才把 <code>tp_status</code> 更新成 <code>TP_STATUS_USER</code>；如果這兩個寫入被重排序（寫入狀態位元跑到封包資料寫完之前），使用者空間看到狀態已經是 <code>TP_STATUS_USER</code>，去讀封包內容時卻可能讀到一半寫好的舊資料或垃圾值。核心端的 <code>tpacket_rcv()</code> 在寫入 <code>tp_status</code> 前會確保資料已經寫完並有適當的記憶體屏障（概念上等同於 10/09／10/26 讀過的 happens-before／release-acquire 語意），使用者空間讀到 <code>TP_STATUS_USER</code> 之後才能安全地讀封包內容——這跟純核心內部用 <code>smp_wmb()</code>／<code>smp_rmb()</code> 保護的生產者/消費者佇列是同一套思路，只是這裡的消費者換成了使用者空間程式。</p>\n<p>版本演進也是一個值得掌握的細節：<b><code>TPACKET_V1</code></b>（預設版本）只有最基本的 RX／TX 環；<b><code>TPACKET_V2</code></b> 把資料結構改成「64-bit clean」，讓執行在 64-bit 核心上的 32-bit 使用者程式也能正確使用（避免結構體因指標寬度不同造成的對齊問題），同時把時間戳記解析度提升到奈秒，並透過 <code>tpacket2_hdr</code> 多帶出 VLAN metadata；<b><code>TPACKET_V3</code></b>則把輪詢粒度從「每個槽位」改成「每個區塊」——使用者一次等到的是「一整個區塊裡的所有封包都收完」而不是「一個封包」，配上逾時機制避免在流量很低時無限期卡住，還能支援長度不固定的槽位（不用為小封包浪費固定大小的槽位空間）並額外暴露 RX hash 值。若同時使用 RX 與 TX 環，核心會把 TX 環直接接在 RX 環後面一起映射，因此配置時 RX 環必須排在前面，順序錯了會對不到位址。</p>\n<p>與面試或實務的關聯：這題示範了「用輪詢＋共享記憶體取代系統呼叫＋複製」這個效能優化思路在真實核心子系統裡的具體樣貌，是 io_uring（也是靠 mmap 共享的 ring + 輪詢完成佇列取代逐次系統呼叫）這類現代高效能 I/O 介面的概念先驅；同時它也是「生產者/消費者只用一個狀態位元同步、不用鎖」的教科書範例，跟 12/08 教過的 <code>kfifo</code> 單生產者單消費者無鎖佇列是同一種設計哲學的不同應用場景。</p>\n",
+      "source_label": "docs.kernel.org · networking/packet_mmap.html — Capture process（2026-12-09 擷取）",
+      "source_url": "https://docs.kernel.org/networking/packet_mmap.html",
+      "source_code": "if (status == TP_STATUS_KERNEL)\n    retval = poll(&pfd, 1, timeout);",
+      "tip_html": "<p>實務上要注意環狀緩衝區被寫滿（使用者讀取速度跟不上封包到達速度）的狀況：核心會把後續收到的封包直接丟棄並累計一個遺失封包計數器，使用者空間可以透過 <code>getsockopt(PACKET_STATISTICS)</code> 讀出遺失數量，藉此判斷是否要加大 <code>tp_block_nr</code>／<code>tp_block_size</code> 或改用 <code>TPACKET_V3</code> 的區塊輪詢模式來降低喚醒頻率。另外，<code>libpcap</code> 預設在 Linux 上就是透過 <code>PACKET_MMAP</code> 實作高效能擷取模式，所以今天教的機制幾乎就是 <code>tcpdump -B</code> 參數（設定核心緩衝區大小）背後直接對應的實作。</p>"
+    }
+  ],
+  "sources": [
+    {
+      "label": "LeetCode 題目彙整",
+      "url": "https://github.com/wisdompeak/LeetCode"
+    },
+    {
+      "label": "CMU 15-213（Fall 2015）第10講 Program Optimization 講義（Oct. 1, 2015，涵蓋 §5.8–§5.10 展開／多累加器／總表）",
+      "url": "https://www.cs.cmu.edu/afs/cs/academic/class/15213-f15/www/lectures/10-optimization.pdf"
+    },
+    {
+      "label": "CMU 15-213 課程進度表",
+      "url": "https://www.cs.cmu.edu/~213/schedule.html"
+    },
+    {
+      "label": "owlfox CS:APP 中文筆記",
+      "url": "https://hackmd.io/@owlfox/csapptw/%2FQXOhm8FgRqmSbhGlK52Dlw"
+    },
+    {
+      "label": "成大資工 Linux 核心課程 Week15 進度表",
+      "url": "https://wiki.csie.ncku.edu.tw/linux/schedule"
+    },
+    {
+      "label": "Linux 核心官方文件：PACKET_MMAP",
+      "url": "https://docs.kernel.org/networking/packet_mmap.html"
+    }
+  ]
+}
