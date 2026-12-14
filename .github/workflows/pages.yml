@@ -11,6 +11,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  actions: write
 
 concurrency:
   group: pages-sync
@@ -54,9 +55,21 @@ jobs:
             git push origin HEAD:main
           fi
 
+  # github-pages 環境只允許 main 部署，而 GITHUB_TOKEN 推到 main 不會觸發新的 run。
+  # 所以 claude/* 的 run 只負責同步，最後再對 main 手動觸發一次本 workflow 來部署。
+  trigger-main-deploy:
+    needs: nav
+    if: ${{ always() && needs.nav.result == 'success' && github.ref_name != 'main' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch deploy on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "${GITHUB_REPOSITORY}" --ref main
+
   deploy:
     needs: nav
-    if: ${{ always() && needs.nav.result == 'success' }}
+    if: ${{ always() && needs.nav.result == 'success' && github.ref_name == 'main' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
