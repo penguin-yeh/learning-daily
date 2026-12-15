@@ -88,4 +88,5 @@
 主線: 三個領域今天都靠「重複使用已經算好或已經配置好的結果」避免昂貴的重新計算或重新配置 | 2026-12-09 | 演算法: 字串轉換動態規劃 Edit Distance DP，二維狀態表與滾動陣列空間壓縮，全新分類（72/583/712/97）| CS:APP: Ch.5 §5.10 Summary of Results for Optimizing Combining Code | Linux: 第15週 PACKET_MMAP：封包擷取的零拷貝環狀緩衝區機制（接續 12/08 的 Kernel Packet Capture Technologies 總覽）
 主線: 資源不夠分給每個人一份時，用一層額外的編碼或複製換取不用每次重新比較／重新競爭 | 2026-12-13 | 演算法: 樹的序列化與編碼 Tree Serialization，子樹結構 ID 化去重，全新分類（297/652/572/1948）| CS:APP: Ch.5 §5.11 Some Limiting Factors（暫存器溢位與分支預測失誤的代價）| Linux: 第15週 多核心處理器時代的 Linux 核心設計（Multi-Core in Linux）：SMP 開機、CPU 拓樸與 per-CPU 變數（接續 12/09 完成的 PACKET_MMAP）
 2026-12-14 | 演算法: 摩爾投票法 Boyer–Moore Majority Vote Algorithm，全新分類（169/229/1150）| CS:APP: Ch.5 §5.12 Understanding Memory Performance | Linux: 第15週 Multiprocessor OS 設計：可擴展性、Amdahl's Law 與 Linux 的 Reduce-Sharing 策略（接續 12/13 的 Multi-Core in Linux，進入 Multiprocessor OS 投影片）
+2026-12-15 | 演算法: Dijkstra 演算法進階：最短路徑計數、次短路徑與受限路徑 DP 整合，全新角度（743/1976/2045/1786）| CS:APP: Ch.5 §5.13 Life in the Real World: Performance Improvement Techniques | Linux: 第15週 從 CPU Cache Coherence 談 Linux Spinlock 可擴展能力議題（Ticket Lock → MCS Lock → qspinlock，接續 12/14 的 Multiprocessor OS 設計）
 <!-- LOG END -->
