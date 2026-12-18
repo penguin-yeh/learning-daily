@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>每日東東 · 2026-12-18</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180"><link rel="manifest" href="site.webmanifest"></head>
+<body style="margin:0;padding:0;background-color:#f4f1ea;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang TC','Microsoft JhengHei',sans-serif;"><!--nav--><nav style="max-width:820px;margin:0 auto;padding:10px 12px;display:flex;gap:8px;align-items:center;justify-content:space-between;background-color:#f4f1ea"><a href="2026-12-17.html" style="font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;border:1px solid #e2ddd0;border-radius:4px;padding:6px 10px;text-decoration:none;color:#22252b;background-color:#fffefb">◀ 前一天</a><select aria-label="選擇日期" onchange="location.href=this.value" style="font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;color:#22252b;background-color:#fffefb;border:1px solid #e2ddd0;border-radius:4px;padding:6px 8px;min-width:9em"><option value="2026-12-18.html" selected>12/18（五）</option><option value="2026-12-17.html">12/17（四）</option><option value="2026-12-16.html">12/16（三）</option><option value="2026-12-15.html">12/15（二）</option><option value="2026-12-14.html">12/14（一）</option><option value="2026-12-13.html">12/13（日）</option><option value="2026-12-09.html">12/9（三）</option><option value="2026-12-08.html">12/8（二）</option><option value="2026-12-07.html">12/7（一）</option><option value="2026-12-06.html">12/6（日）</option><option value="2026-12-05.html">12/5（六）</option><option value="2026-12-04.html">12/4（五）</option><option value="2026-12-03.html">12/3（四）</option><option value="2026-12-02.html">12/2（三）</option><option value="2026-12-01.html">12/1（二）</option><option value="2026-11-30.html">11/30（一）</option><option value="2026-11-29.html">11/29（日）</option><option value="2026-11-28.html">11/28（六）</option><option value="2026-11-27.html">11/27（五）</option><option value="2026-11-26.html">11/26（四）</option><option value="2026-11-25.html">11/25（三）</option><option value="2026-11-24.html">11/24（二）</option><option value="2026-11-23.html">11/23（一）</option><option value="2026-11-22.html">11/22（日）</option><option value="2026-11-21.html">11/21（六）</option><option value="2026-11-20.html">11/20（五）</option><option value="2026-11-19.html">11/19（四）</option><option value="2026-11-18.html">11/18（三）</option><option value="2026-11-17.html">11/17（二）</option><option value="2026-11-16.html">11/16（一）</option><option value="2026-11-15.html">11/15（日）</option><option value="2026-11-14.html">11/14（六）</option></select><span style="font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;border:1px solid #e2ddd0;border-radius:4px;padding:6px 10px;text-decoration:none;color:#7a766b;background-color:#fffefb;opacity:.45">後一天 ▶</span></nav><!--/nav-->
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f1ea;padding:28px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:820px;background-color:#fffefb;border:1px solid #e2ddd0;">
+          <tr>
+            <td style="padding:32px 24px 36px 24px;">
+              <div style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:11px;letter-spacing:1.5px;color:#7a766b;text-transform:uppercase;">DAILY LEARNING NOTE</div>
+              <div style="margin-top:8px;font-family:Georgia,'Noto Serif TC',serif;font-size:28px;font-weight:700;color:#22252b;line-height:1.25;">每日東東</div>
+              <div style="margin-top:10px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:12px;color:#7a766b;">2026-12-18（週五）</div>
+              <div style="margin-top:14px;border-left:2px solid #22252b;padding-left:12px;font-family:Georgia,'Noto Serif TC',serif;font-size:14.5px;line-height:1.8;color:#22252b;font-style:italic;">三個領域今天都在講「階層（hierarchy）」本身：CS:APP 用速度/成本天差地遠的實體儲存媒介分層組成記憶體階層、Linux cgroup 用樹狀階層組織 process 以便分層治理資源，而演算法這邊則示範了當需求其實不需要階層（只要均勻隨機存取）時，換成扁平的陣列＋雜湊表反而更簡單有效</div>
+              <div style="margin-top:22px;border-bottom:3px double #22252b;"></div>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:20px;">
+      <tr>
+        <td width="14" style="padding:5px 0;"><div style="width:9px;height:9px;background-color:#2f5f9e;"></div></td>
+        <td width="96" style="padding:5px 0;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:11.5px;color:#7a766b;">演算法</td>
+        <td style="padding:5px 0;font-size:14px;color:#22252b;">陣列＋雜湊表 O(1) 隨機存取集合設計：swap-to-end 刪除技巧，全新分類</td>
+      </tr>
+      <tr>
+        <td width="14" style="padding:5px 0;"><div style="width:9px;height:9px;background-color:#b0561a;"></div></td>
+        <td width="96" style="padding:5px 0;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:11.5px;color:#7a766b;">CS:APP</td>
+        <td style="padding:5px 0;font-size:14px;color:#22252b;">Ch.6　6.1 Storage Technologies</td>
+      </tr>
+      <tr>
+        <td width="14" style="padding:5px 0;"><div style="width:9px;height:9px;background-color:#2c7357;"></div></td>
+        <td width="96" style="padding:5px 0;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:11.5px;color:#7a766b;">Linux Kernel</td>
+        <td style="padding:5px 0;font-size:14px;color:#22252b;">Control Groups（cgroups）：階層式資源管理機制本身，v1 多重階層 vs v2 統一階層（接續 12/17 的 CPU Bandwidth Control，進入 Control Groups 一般機制）</td>
+      </tr></table>
+              
+    
+    <div style="margin-top:28px;border-bottom:2px solid #2f5f9e;">
+      <span style="display:inline-block;background-color:#2f5f9e;color:#ffffff;padding:4px 12px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;">A · 演算法 · LeetCode</span>
+    </div>
+    
+    <div style="margin-top:20px;">
+      <div style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:11px;color:#2f5f9e;letter-spacing:1px;">§01</div>
+      <div style="margin-top:4px;font-family:Georgia,'Noto Serif TC',serif;font-size:20px;font-weight:700;line-height:1.4;color:#2f5f9e;">陣列＋雜湊表 O(1) 隨機存取集合設計：swap-to-end 刪除技巧，全新分類</div>
+      <div style="margin-top:12px;border-left:3px solid #2f5f9e;padding-left:14px;font-size:14.5px;line-height:1.85;color:#22252b;">
+        <p>今天進入一個全新的分類：<b>陣列＋雜湊表的 O(1) 隨機存取集合設計</b>（LeetCode 上常被歸類在 Design 題型）。問題的起點是一個很具體的 API 需求：設計一個集合，<code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">insert(val)</code>、<code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">remove(val)</code>、<code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">getRandom()</code> 都要求平均 O(1)。先看看單一資料結構為什麼都不夠：純陣列可以 O(1) append 與 O(1) 用 index 取隨機元素，但 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">remove(val)</code> 要先掃過陣列找到 val 的位置（O(n)）；純 hash set 可以 O(1) insert/remove，但內部沒有「第 k 個元素是誰」這種可定址的順序概念，<code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">getRandom()</code> 沒辦法均勻地在 O(1) 內選出一個元素；單純 linked list 插入刪除看似 O(1)，但前提是你已經握有節點指標——而「給一個值找到它的節點」這一步本身就是 O(n)，而且 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">getRandom()</code> 要均勻取值也得走訪整條鏈，一樣是 O(n)。</p>
+<p>解法的核心技巧只有一句話：<b>用陣列承載資料本身（支援 O(1) by-index 存取），用雜湊表記錄「值 → 它在陣列裡的位置」（支援 O(1) by-value 查找）</b>，兩者各司其職、互相補強對方的弱點。<code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">insert(val)</code>：把 val 推進陣列尾端，同時在雜湊表寫入 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">val → 新的尾端 index</code>，兩步都是 O(1)。<code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">getRandom()</code>：對陣列長度取一個均勻隨機整數當 index，直接回傳那個位置的值，O(1) 且天然均勻。</p>
+<p>真正需要設計巧思的是 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">remove(val)</code>，因為陣列刪除中間元素如果用「整段往前搬」的方式會是 O(n)。這裡用的是 <b>swap-to-end 刪除法</b>：先用雜湊表 O(1) 查出 val 目前在陣列裡的 index（稱為 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">idx</code>），把陣列「最後一個元素」<code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">last</code> 搬到 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">idx</code> 這個位置覆蓋掉 val，然後把陣列尾端 pop 掉一格，最後更新雜湊表：刪掉 val 的那一筆記錄，並把 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">last → idx</code> 這筆記錄的 index 改成新位置。整個過程只動了「一個位置的覆寫」加「尾端刪除」，沒有任何搬移整段陣列的操作，四個步驟都是 O(1)。<div style="margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;"><b style="color:#2f5f9e;">swap-to-end 刪除法</b>　刪除陣列中間某個元素時，不搬移其餘元素，而是把陣列最後一個元素複寫到被刪除的位置、再把陣列長度減一；配合雜湊表記錄每個值目前的 index，刪除就能從 O(n) 降到 O(1)。</div></p>
+<p>Edge case 整理：（1）<b>被刪除的元素剛好就是陣列最後一個元素</b>時，<code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">idx</code> 等於 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">last 的 index</code>，這時「把 last 搬到 idx」其實是搬到自己身上，邏輯上完全正確但要小心別因為先更新雜湊表、後讀取 last 值，結果讀到已經被覆寫過的錯誤資料——正確順序應該是「先讀出 last 的值與 index，再動雜湊表」；（2）<code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">remove</code> 對不存在的值要先查雜湊表確認存在再動作，否則會誤刪陣列裡其他位置的資料；（3）陣列裡只剩一個元素時刪除要能正確清空，不要留下殘留的 index 記錄；（4）<code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">getRandom()</code> 在集合為空時沒有定義行為，題目保證呼叫前集合非空，但實務上寫 library code 仍要防呆。</p>
+<p><b>複雜度比較</b>：暴力解法裡最常見的是「純陣列＋線性搜尋刪除」，insert O(1)、remove O(n)（搜尋 O(n) + 搬移 O(n)）、getRandom O(1)，空間 O(n)；或是「平衡二元搜尋樹／跳表這類有序結構」，insert/remove/getRandom 都能做到 O(log n) 並且額外支援「第 k 小」這類排序查詢，但常數因子與實作複雜度都遠高於陣列＋雜湊表。今天的陣列＋雜湊表解法用空間 O(n) 換到 insert/remove/getRandom <b>全部平均 O(1)</b>，是這個特定 API 需求下的最優解——代價是放棄了排序能力，這點會在下面第二種變形看到它的極限在哪。</p>
+<pre style="display:block;margin:10px 0;background-color:#22252b;color:#ece8dd;padding:12px 14px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word;overflow-x:auto;">class RandomizedSet:
+    # 380. Insert Delete GetRandom O(1) —— 自行撰寫的參考實作，供對照理解
+    def __init__(self):
+        self.arr = []            # 承載資料本身，支援 O(1) by-index 存取
+        self.idx = {}            # val -> arr 裡的 index，支援 O(1) by-value 查找
+
+    def insert(self, val: int) -> bool:
+        if val in self.idx:
+            return False
+        self.idx[val] = len(self.arr)
+        self.arr.append(val)
+        return True
+
+    def remove(self, val: int) -> bool:
+        if val not in self.idx:
+            return False
+        i = self.idx[val]
+        last = self.arr[-1]
+        self.arr[i] = last          # swap-to-end：用最後一個元素覆寫被刪除的位置
+        self.idx[last] = i          # 更新被搬動的那個元素的新 index
+        self.arr.pop()
+        del self.idx[val]
+        return True
+
+    def getRandom(self) -> int:
+        import random
+        return random.choice(self.arr)   # 均勻隨機取 index，O(1)</pre>
+<p><b>常見變形之一（允許重複值）</b>：381 題把限制放寬成「同一個值可以插入多次」，這時雜湊表不能只存單一 index，必須改成 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">val → 一組 index 的集合</code>（例如 Python 的 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">set</code>）。<code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">remove(val)</code> 時從這個集合裡任取一個 index（通常拿最後插入的那個最方便），一樣做 swap-to-end，但要同步更新「被搬動元素」的 index 集合（移除舊 index、加入新 index）以及「被刪除值」自己的 index 集合（移除這個 index）。這裡有個很容易被問到的細節：<b>getRandom() 為什麼不需要額外加權就能自然反映重複次數？</b>因為重複的值本來就在陣列裡佔了好幾個格子，均勻隨機選 index 自動讓出現次數多的值被抽中的機率也成比例變高，不需要額外維護計數或機率表。</p>
+<p><b>常見變形之二（需要排序/取極值，不只是均勻隨機）</b>：2353 題要求維護食物評分，支援「某道菜評分改變」與「某個菜系目前評分最高的食物是誰（同分取字典序最小）」。這個需求跟前面兩題完全不同——它要的不是「均勻隨機取一個」，而是「每個菜系底下取最大值」，swap-to-end 陣列完全幫不上忙，因為陣列裡的順序對「取最大值」毫無意義。標準解法是<b>雜湊表（記錄每個食物目前的評分與所屬菜系）＋每個菜系各自一個 max-heap</b>，heap 裡放 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">(-rating, 食物名稱)</code> 這種可比較的 tuple。問題在於評分改變時，沒辦法在 O(log n) 內「原地修改」heap 裡某個已經在裡面的舊 tuple（heap 不支援任意位置的高效修改），這時用的是跟 12/15 教過的 Dijkstra 進階、12/16 教過的跳表一脈相承的<b>惰性刪除（lazy deletion）</b>：評分改變時不去 heap 裡找舊紀錄刪除，而是直接把新的 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">(-新評分, 食物)</code> push 進 heap；查詢最高分時不斷把 heap 頂端 pop 出來，用雜湊表核對這筆紀錄的評分是不是跟食物目前的「真實最新評分」一致——一致就是答案（再把它 push 回去），不一致（代表這是一筆被覆蓋過的舊資料）就丟棄、繼續 pop 下一筆。<div style="margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;"><b style="color:#2f5f9e;">惰性刪除（Lazy Deletion）</b>　當資料結構不支援「原地修改／刪除任意一筆舊紀錄」時，不去刪它，而是直接插入新紀錄，讓舊紀錄變成「過期但暫時還留著」的垃圾；真正讀取資料時才用額外的真實狀態（通常是一個雜湊表）核對手上這筆是不是過期的，過期就丟棄繼續找下一筆。</div></p>
+<p><b>面試官常見追問</b>：① 「陣列動態擴容會不會讓 insert 退化成 O(n)？」——陣列的 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">append</code> 本身是攤還 O(1)（見下方數學推導），swap-to-end 刪除也只動固定幾個位置，所以整體均攤下來仍然是 O(1)，不影響結論。② 「如果要支援『依照插入順序取得第 k 個還存在的元素』呢？」——這就是陣列＋雜湊表做不到、而平衡二元搜尋樹／跳表這類有序結構擅長的事，代表這個技巧只解決「均勻隨機存取」這個特定需求，不是萬用結構，要按照題目實際要的操作選對工具。③ 「381 題如果要求 getRandom() 回傳『不重複的值』、但出現次數仍要反映權重呢？」——這就要額外維護一份「去重後的值列表」搭配前綴和＋二分搜尋依權重取樣，是完全不同的技巧（加權隨機抽樣），不能靠陣列本身的重複筆數蒙混過關。④ 「這個模式在真實系統裡出現在哪？」——連線池／伺服器池隨機挑一台做重試（insert/remove 伺服器、隨機選一台）、遊戲引擎的物件池管理，都是這個 API 的真實應用場景。</p>
+      </div>
+      
+    <div style="margin-top:10px;">
+      <span style="display:inline-block;min-width:44px;text-align:center;border:1px solid #2f5f9e;border-radius:3px;padding:0 6px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:12px;color:#2f5f9e;">380</span>
+      <a href="https://leetcode.com/problems/insert-delete-getrandom-o1/" style="margin-left:8px;color:#22252b;font-size:15px;text-decoration:underline;">Insert Delete GetRandom O(1)</a>
+      <div style="margin-top:2px;color:#7a766b;font-size:13px;line-height:1.6;padding-left:2px;">陣列承載資料＋雜湊表記錄 index，swap-to-end 刪除達成三個操作平均 O(1)，空間 O(n)</div>
+    </div>
+    <div style="margin-top:10px;">
+      <span style="display:inline-block;min-width:44px;text-align:center;border:1px solid #2f5f9e;border-radius:3px;padding:0 6px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:12px;color:#2f5f9e;">381</span>
+      <a href="https://leetcode.com/problems/insert-delete-getrandom-o1-duplicates-allowed/" style="margin-left:8px;color:#22252b;font-size:15px;text-decoration:underline;">Insert Delete GetRandom O(1) - Duplicates allowed</a>
+      <div style="margin-top:2px;color:#7a766b;font-size:13px;line-height:1.6;padding-left:2px;">雜湊表改存「值 → index 集合」處理重複值，getRandom 均勻性由重複元素佔多格自然達成</div>
+    </div>
+    <div style="margin-top:10px;">
+      <span style="display:inline-block;min-width:44px;text-align:center;border:1px solid #2f5f9e;border-radius:3px;padding:0 6px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:12px;color:#2f5f9e;">2353</span>
+      <a href="https://leetcode.com/problems/design-a-food-rating-system/" style="margin-left:8px;color:#22252b;font-size:15px;text-decoration:underline;">Design a Food Rating System</a>
+      <div style="margin-top:2px;color:#7a766b;font-size:13px;line-height:1.6;padding-left:2px;">需要「取最大值」而非均勻隨機，swap-to-end 失效，改用雜湊表＋每菜系 max-heap 搭配惰性刪除</div>
+    </div>
+      
+    <div style="margin-top:14px;border:1px solid #6b4a9a;background-color:#f6f2fb;border-radius:4px;padding:12px 16px;">
+      <div style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:11px;letter-spacing:1.5px;color:#6b4a9a;text-transform:uppercase;">🔢 數學推導</div>
+      <div style="margin-top:6px;font-size:13.5px;line-height:1.75;color:#22252b;">
+        <p>陣列 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">append</code> 為什麼能攤還（amortized）成 O(1)，是支撐今天整個技巧成立的前提，用「聚合分析法（aggregate method）」推導一次：假設陣列每次空間不夠時容量直接倍增（1 → 2 → 4 → 8 → …），插入第 n 個元素之前，總共發生過的「搬移舊元素到新陣列」的次數是 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">1 + 2 + 4 + ... + n/2 ≈ n</code>（等比級數求和，公比 2，趨近於 2n）。把這些搬移次數攤平到 n 次 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">insert</code> 呼叫上，平均每次 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">insert</code> 承擔的搬移成本是 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">2n / n = 2</code>，是一個跟 n 無關的常數，所以單次 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">insert</code> 雖然偶爾會觸發一次 O(n) 的整體搬移，但攤還下來每次仍是 O(1)。這正是為什麼今天的陣列＋雜湊表解法敢宣稱「insert 平均 O(1)」而不是「insert O(n)」。</p>
+      </div>
+    </div>
+      
+      
+    <div style="margin-top:14px;border:1px dashed #e2ddd0;border-radius:4px;padding:12px 16px;">
+      <div style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:11px;letter-spacing:1.5px;color:#2f5f9e;text-transform:uppercase;">NOTE · 補充</div>
+      <div style="margin-top:6px;font-size:13.5px;line-height:1.75;color:#7a766b;">
+        <p>這個分類跟 12/15 教過的 Dijkstra 進階、12/16 教過的跳表，在「惰性刪除」這個子技巧上是同一條脈絡——當資料結構沒辦法高效原地修改/刪除舊紀錄時，與其硬改，不如讓舊紀錄變成「之後讀取時才核對、發現過期就丟棄」的垃圾，用讀取端的額外核對換取寫入端的簡單。</p><p>動手驗證：自己先不看上面的參考程式碼，手刻一次 380 的 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">RandomizedSet</code>，插入 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">[1,2,3,4,5]</code> 後刪除 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">3</code>，寫一個小測試跑 10000 次 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">getRandom()</code> 統計每個值出現的次數，確認四個剩餘值的出現次數大約都落在 2500 次上下（允許誤差），親自驗證 swap-to-end 之後陣列裡的隨機抽樣仍然均勻，而不是只相信複雜度分析。</p>
+      </div>
+    </div>
+    </div>
+              
+    <div style="margin-top:34px;border-top:1px solid #e2ddd0;"></div>
+    <div style="margin-top:28px;border-bottom:2px solid #b0561a;">
+      <span style="display:inline-block;background-color:#b0561a;color:#ffffff;padding:4px 12px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;">B · CS:APP</span>
+    </div>
+    
+    <div style="margin-top:20px;">
+      <div style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:11px;color:#b0561a;letter-spacing:1px;">§01</div>
+      <div style="margin-top:4px;font-family:Georgia,'Noto Serif TC',serif;font-size:20px;font-weight:700;line-height:1.4;color:#b0561a;">Ch.6　6.1 Storage Technologies</div>
+      <div style="margin-top:12px;border-left:3px solid #b0561a;padding-left:14px;font-size:14.5px;line-height:1.85;color:#22252b;">
+        <p>CS:APP 第 5 章把「記憶體存取」當成單位成本的一個操作，全部心力都花在怎麼減少記憶體存取的<b>次數</b>與怎麼排程運算讓硬體平行跑得更快。從今天開始進入第 6 章《The Memory Hierarchy》，第一件事就是打破那個簡化假設：<b>「記憶體」根本不是單一一種東西，而是由速度、容量、成本天差地遠的好幾層實體儲存裝置疊起來的一整套階層</b>——從 CPU 暫存器、L1/L2/L3 快取、主記憶體（DRAM），一路到本地的磁碟/SSD，再到透過網路存取的遠端儲存。今天教的 §6.1 Storage Technologies，先把這些底層儲存技術本身的物理原理搞懂，為後面 §6.2 區域性（locality）與 §6.4 快取記憶體鋪路——不先懂「為什麼不同儲存媒介的速度差這麼多」，後面教的「怎麼寫出對快取友善的程式」就只是死背規則，沒有物理直覺支撐。</p>
+<p>記憶體晶片分成兩大陣營：<b>SRAM（Static RAM）</b>與<b>DRAM（Dynamic RAM）</b>。SRAM 的每個位元用一個六電晶體的雙穩態電路儲存，只要持續供電，狀態就會一直穩定維持，不需要任何額外動作去「保養」它，因此速度快、但電晶體數量多，單位面積能放的位元數少、成本高，主要用在 CPU 內部的快取記憶體。DRAM 的每個位元只用一個電晶體＋一個電容儲存，密度高、成本低，但電容會在十幾到上百毫秒內自然漏電，必須靠週期性的<b>重新整理（refresh）</b>電路把每個位元讀出來再寫回去才能維持資料——這正是「Dynamic」這個字的由來。<div style="margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;"><b style="color:#b0561a;">Refresh（重新整理）</b>　DRAM 的每個位元靠電容上有沒有電荷來表示 0/1，電容會隨時間自然漏電，記憶體控制器必須定期（通常每隔幾十毫秒）把整列資料讀出來再寫回去，才能避免資料因為漏電而遺失；這段時間記憶體暫時無法被外部存取。</div></p>
+<p>傳統（非同步）DRAM 晶片的定址方式，是今天最值得花時間理解的物理巧思：一個 d×w 的 DRAM（d 個 supercell、每個 supercell 存 w 個位元）在實體上是排成一個接近正方形的二維陣列，定址分兩步走——記憶體控制器先送出<b>列位址（row address，搭配 RAS 訊號，Row Access Strobe）</b>，DRAM 晶片把整列資料讀進內部一個「列緩衝區（row buffer）」裡；接著控制器再送出<b>行位址（column address，搭配 CAS 訊號，Column Access Strobe）</b>，從剛剛讀進列緩衝區的那一整列裡，選出目標 supercell 的 w 個位元輸出。<div style="margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;"><b style="color:#b0561a;">RAS／CAS</b>　Row Access Strobe／Column Access Strobe：DRAM 晶片用來分兩步驟定址的兩個控制訊號，先用 RAS 告訴晶片「現在送的是列位址」，再用 CAS 告訴晶片「現在送的是行位址」，同一組實體位址接腳在兩個不同時間點被重複利用。</div></p>
+<p>這套兩步定址法存在的理由，是為了<b>省下實體位址接腳的數量</b>：假設一顆 DRAM 晶片總共有 16M（2^24）個位元，排成 4096×4096（即 2^12 × 2^12）的正方形陣列。如果用「攤平成一維」的方式定址，需要 24 條位址接腳一次全部送出；但因為晶片本身就是二維排列，拆成列位址＋行位址各只需要 12 位元，而且 RAS 與 CAS 是在<b>不同時間點</b>送到<b>同一組</b>實體接腳上（時間多工），所以晶片實際只需要 12 條實體位址接腳，而不是 24 條。接腳數量直接影響晶片封裝的大小與成本，這也是為什麼 DRAM 晶片寧可多花兩個時脈週期分兩步定址，也要把接腳數砍半的根本原因。</p>
+<p>單一顆 DRAM 晶片通常位元寬度很窄（例如一次只能存取 4、8 或 16 個位元），不足以供應 CPU 一次想讀的 64 位元字組，因此實務上會把好幾顆 DRAM 晶片並排組成記憶體模組（<b>DIMM，Dual Inline Memory Module</b>）：例如用 8 顆「8M×8」的 DRAM 晶片並排，每顆晶片貢獻 8 個位元，8 顆加總剛好湊出一次 64 位元的存取寬度，這也是為什麼主機板上的記憶體從來不是單獨一顆晶片，而是一整條模組插在插槽上。DRAM 技術本身也隨著時間一路演進：Fast Page Mode（FPM）DRAM 利用「同一列位址重複存取多次」不必每次都重送 RAS；Synchronous DRAM（SDRAM）把控制訊號從非同步改成跟系統時脈同步，允許存取重疊管線化；Double Data Rate（DDR）SDRAM 更進一步，在時脈訊號的上升與下降邊緣都傳輸一次資料，不拉高時脈頻率就讓頻寬倍增——這條技術演進路線（SDR→DDR→DDR2→DDR3→DDR4→DDR5）本質上都是在同一套 RAS/CAS 二維定址架構上，持續壓榨傳輸介面的頻寬。</p>
+<p>與 RAM 相對的是<b>非揮發性記憶體（ROM 家族）</b>：斷電後資料仍然保留，常用來存放開機韌體、嵌入式系統的程式碼。從最早一次性燒錄的 PROM（programmable ROM），到可以用紫外線整顆清除重寫的 EPROM，再到可以用電子訊號清除的 EEPROM，最後是今天最常見的 <b>Flash 記憶體</b>——Flash 本質上是一種 EEPROM，差別在於它以「區塊（block）」為單位抹除，而不是逐位元組抹除，這個設計直接決定了下一段要講的 SSD 工作原理。</p>
+<p>硬碟（旋轉式磁碟）的物理結構值得精確理解：資料記錄在旋轉的<b>碟片（platter）</b>表面上，每個表面劃分成一圈圈同心的<b>磁軌（track）</b>，每條磁軌再切成固定大小的<b>磁區（sector）</b>，多個碟片疊在同一根主軸上、磁頭臂固定在同一個半徑位置時，所有碟片表面上那一圈磁軌合起來稱為一個<b>柱面（cylinder）</b>。一次完整的磁碟存取時間由三段組成：<b>尋軌時間（seek time）</b>——磁頭臂移動到目標柱面所需的機械動作時間，是三段裡最慢、最主宰整體延遲的部分；<b>旋轉延遲（rotational latency）</b>——等待目標磁區轉到磁頭正下方；<b>傳輸時間（transfer time）</b>——磁頭就定位後實際讀出位元所花的時間，相對前兩者通常很短。作業系統不需要知道磁碟實際的碟片/磁軌/磁區幾何，磁碟控制器會把整顆硬碟包裝成一個扁平、線性編號的<b>邏輯區塊（LBA，Logical Block Addressing）</b>陣列，由硬碟韌體負責把邏輯區塊號碼換算成實際的物理位置——這一層抽象讓檔案系統與作業系統程式碼完全不必關心每一款硬碟各自古怪的實體幾何細節。<div style="margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;"><b style="color:#b0561a;">LBA（邏輯區塊定址）</b>　作業系統與檔案系統看到的硬碟，是一串從 0 開始編號、長度固定的邏輯區塊；硬碟控制器韌體負責把每個邏輯區塊號碼翻譯成實際的磁軌／磁區／碟面位置，上層軟體完全不用管底層幾何細節怎麼變化。</div></p>
+<p><b>固態硬碟（SSD）</b>用 Flash 記憶體取代旋轉碟片，核心元件是一層叫<b>快閃轉換層（FTL，Flash Translation Layer）</b>的韌體，負責把邏輯區塊位址映射到實際的 Flash 頁面／區塊，並且做<b>耗損平衡（wear leveling）</b>——因為每個 Flash 區塊只能被抹除有限次數（超過上限該區塊就會退化損壞），FTL 要刻意把抹寫動作平均分散到所有實體區塊上，避免某幾個區塊被集中重複寫爆而提早報銷。SSD 最關鍵、也最反直覺的物理限制是<b>先抹除才能寫（erase-before-write）</b>：Flash 可以用「頁（page）」為單位做快速隨機讀取，但寫入前，必須先把整個「區塊（block，通常包含數十到上百個 page）」一次性抹除乾淨，才能在裡面寫入新資料——這跟傳統硬碟「隨機寫比循序寫慢，純粹是因為磁頭要多跑幾趟尋軌」完全是不同性質的物理限制，也是為什麼許多檔案系統與資料庫會刻意把隨機寫入轉換成循序的 log 結構寫入（log-structured write），好讓 FTL 內部能用更大的連續區塊做抹除與搬移，減少「寫放大（write amplification）」。<div style="margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;"><b style="color:#b0561a;">寫放大（Write Amplification）</b>　因為 Flash 必須整個區塊抹除才能重寫，SSD 韌體在搬移、合併、整理資料時，實際寫入 Flash 晶片的資料量往往比上層應用程式真正要求寫入的資料量多出好幾倍，這個放大倍數就叫寫放大，直接影響 SSD 的壽命與實際可感受到的寫入效能。</div></p>
+<p>這一節收斂到的大結論，也是整個 Ch.6 存在的理由：SRAM、DRAM、硬碟（甚至再往上接到遠端網路儲存）彼此的存取延遲，差距動輒是 100 倍到 100,000 倍以上的量級，而且這幾種技術的單位成本雖然逐年下降，下降的<b>速率</b>並不相同，使得「隨機存取記憶體有多快」跟「旋轉式/快閃儲存有多快」之間的相對落差，數十年來只有越拉越大的趨勢——這就是業界常說的「記憶體牆（memory wall）」。對準備 Google 系統設計面試的讀者來說，這正是「為什麼要在意 cache locality、為什麼資料庫要盡量減少隨機磁碟 I/O、為什麼 SSD 上要避免小塊隨機寫」這些常見考點共同的物理根源——先搞懂底層儲存技術本身差在哪裡，後面每一條「最佳實務」規則才不會淪為死背。</p>
+      </div>
+      
+      
+    <div style="margin-top:14px;border:1px solid #6b4a9a;background-color:#f6f2fb;border-radius:4px;padding:12px 16px;">
+      <div style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:11px;letter-spacing:1.5px;color:#6b4a9a;text-transform:uppercase;">🔢 數學推導</div>
+      <div style="margin-top:6px;font-size:13.5px;line-height:1.75;color:#22252b;">
+        <p>旋轉磁碟平均旋轉延遲的公式是 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">T_avg_rotation = (1/2) × (60 / RPM)</code>（單位秒），這裡用一顆常見的 7200 RPM 硬碟代入感受數量級：轉一整圈要花 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">60 / 7200 ≈ 8.33 毫秒</code>；因為目標磁區在磁頭就定位的當下，平均而言需要轉半圈才會剛好轉到磁頭下方（有時剛好在那、有時要等快一整圈，平均下來就是半圈），所以平均旋轉延遲約是 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">8.33 / 2 ≈ 4.17 毫秒</code>。拿這個數字跟 DRAM 的存取延遲（奈秒等級）相比，光是「旋轉半圈等待」這一項，就比整個 DRAM 存取慢了超過 10 的 5 次方倍，這正是記憶體階層存在、以及為什麼要不計代價避免真的落到旋轉磁碟層級隨機存取的直接數字證據。</p>
+<p>前面提到的「兩步定址省接腳」也可以精確算一次：16M（2^24）位元的 DRAM 排成 4096×4096（2^12×2^12）陣列，攤平定址需要 24 條位址接腳；拆成列＋行兩步、同一組接腳分時多工後，只需要 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">max(12, 12) = 12</code> 條實體接腳，接腳數量砍半——這解釋了為什麼 DRAM 晶片的實體接腳數遠少於「位元總數的 log2」理論上一次定址所需要的接腳數。</p>
+      </div>
+    </div>
+      
+      
+    <div style="margin-top:14px;border:1px dashed #e2ddd0;border-radius:4px;padding:12px 16px;">
+      <div style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:11px;letter-spacing:1.5px;color:#b0561a;text-transform:uppercase;">NOTE · 補充</div>
+      <div style="margin-top:6px;font-size:13.5px;line-height:1.75;color:#7a766b;">
+        <p>今天只處理了「儲存技術本身長什麼樣子」，還沒有碰到「程式的存取模式怎麼跟這些技術的特性互動」——這正是明天 §6.2 區域性（locality）要補上的那一塊，兩者要合在一起看才會真正理解快取為什麼有效。</p>
+<p>動手驗證：在自己的機器上執行 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">cat /proc/cpuinfo | grep "cache size"</code>（Linux）或 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">sysctl -a | grep -i cache</code>（macOS），把看到的 L1/L2/L3 快取容量數字記下來，跟今天提到「SRAM 密度低、所以快取只能做得很小」這句話對照一次，感受一下具體數字背後的物理限制有多實在，而不只是一句抽象描述。</p>
+      </div>
+    </div>
+    </div>
+              
+    <div style="margin-top:34px;border-top:1px solid #e2ddd0;"></div>
+    <div style="margin-top:28px;border-bottom:2px solid #2c7357;">
+      <span style="display:inline-block;background-color:#2c7357;color:#ffffff;padding:4px 12px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;">C · Linux Kernel</span>
+    </div>
+    
+    <div style="margin-top:20px;">
+      <div style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:11px;color:#2c7357;letter-spacing:1px;">§01</div>
+      <div style="margin-top:4px;font-family:Georgia,'Noto Serif TC',serif;font-size:20px;font-weight:700;line-height:1.4;color:#2c7357;">Control Groups（cgroups）：階層式資源管理機制本身，v1 多重階層 vs v2 統一階層（接續 12/17 的 CPU Bandwidth Control，進入 Control Groups 一般機制）</div>
+      <div style="margin-top:12px;border-left:3px solid #2c7357;padding-left:14px;font-size:14.5px;line-height:1.85;color:#22252b;">
+        <p>昨天（12/17）教的 CPU Bandwidth Control（quota/period），其實只是<b>cpu 這個 controller</b>掛在 cgroup 機制上之後長出來的其中一種具體治理手段。今天要退後一步，把鏡頭拉大到 <b>cgroup（Control Groups）機制本身</b>：它到底是什麼、為什麼 Linux 核心需要這一層，以及它用什麼樣的資料結構把「一群 process」組織起來，讓任何一個 controller（cpu、memory、io、pids、cpuset……）都能套用同一套邏輯去限制資源——這也剛好對應成大課表 Week16 參考資料《Demystifying the Linux CPU Scheduler》條目裡，緊接在「4.2 Group scheduling and CPU bandwidth」之後的下一個子主題「4.3 Control Groups」。</p>
+<p>核心定義直接引用 Linux 核心官方文件的說法：<b>cgroup is a mechanism to organize processes hierarchically and distribute system resources along the hierarchy</b>（cgroup 是一套用來把 process 組織成階層、並沿著這個階層分配系統資源的機制），而且「<b>cgroups form a tree structure and every process in the system belongs to one and only one cgroup</b>」——每個 process 永遠、且僅僅屬於一個 cgroup，這個「恰好一個」的限制，是整套機制能夠讓多個 controller 各自獨立運作、卻又共用同一棵樹的根本前提。</p>
+<p>要理解這套機制的設計動機，得先看 cgroup v1 當年留下的痛點：v1 允許<b>每個 controller 各自掛載在自己獨立的階層上</b>（例如 cpu controller 掛在一棵樹、memory controller 掛在另一棵完全不同分組方式的樹）。這聽起來很有彈性，但實務上造成一個很麻煩的問題：同一個 process 在「cpu 的分組方式」底下可能屬於某個節點，在「memory 的分組方式」底下卻屬於完全不相干的另一個節點，想要回答「這一組資源限制到底管到哪些 process」這種問題時，不同 controller 給出的答案可能彼此不一致，debug 與工具整合（systemd、容器 runtime 都要分別維護每個 controller 各自的掛載點）因此變得相當複雜。<div style="margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;"><b style="color:#2c7357;">controller（子系統）</b>　cgroup 機制裡實際負責「管資源」的模組，例如 cpu controller 管 CPU 時間分配、memory controller 管記憶體上限、pids controller 管一個 cgroup 底下能同時存在幾個 process／thread。一個 controller 可以掛上某個階層，使那個階層底下的每個 cgroup 節點都能設定對應的資源規則。</div></p>
+<p>cgroup v2（統一階層）正是為了解決這個問題而設計：官方文件白紙黑字寫著「<b>Unlike v1, cgroup v2 has only single hierarchy</b>」（不像 v1，cgroup v2 只有單一階層）——你選擇要用的每一個 controller，全部掛在同一棵樹上，任何一個 process 在這棵唯一的樹裡的位置，對所有 controller 來說都是同一個答案。而且同一個 controller<b>不能同時</b>被掛在 v1 的某個階層與 v2 的統一階層上（「a controller can't be simultaneously employed in both a cgroups v1 hierarchy and in the cgroups v2 hierarchy」），避免同一份資源規則被兩套不同邏輯同時干預。</p>
+<p>v2 另外引入一條關鍵的結構性限制，叫做「<b>no internal process constraint（禁止內部節點持有 process）</b>」：官方文件說「<b>Non-root cgroups can distribute domain resources to their children only when they don't have any processes of their own</b>」——除了根 cgroup 之外，任何一個「底下還有子 cgroup」的節點，本身不能直接容納 process；process 只能活在樹的<b>葉節點（leaf）</b>上。這條規則存在的理由很直白：「This rules out situations where child cgroups compete against internal processes of the parent」——如果父節點自己也能塞 process，那麼 controller 在往下分配資源時，就得同時回答「父節點自己的 process」跟「子 cgroup 整體」要怎麼公平競爭這種模糊問題；v2 乾脆從樹的結構上直接禁止這種情況發生，controller 的實作邏輯因此簡單非常多。<div style="margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;"><b style="color:#2c7357;">葉節點 cgroup（leaf cgroup）</b>　在 cgroup v2 的樹狀結構裡，真正的 process 只能被放進「沒有子 cgroup」的最底層節點（葉節點）；中間或根節點如果底下還掛著其他 cgroup，就不能再直接塞 process 進去，這是 v2 用樹的形狀本身排除掉資源競爭歧義的設計。</div></p>
+<p>實際操作這套機制，靠的是幾個固定名稱的虛擬檔案（掛在 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">/sys/fs/cgroup/</code> 底下的 cgroupfs 介面）：<code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">cgroup.controllers</code> 是唯讀檔案，列出「這個節點目前可以啟用」的 controller 清單（只有父層級有開放的 controller，子層級才能繼續開）；真正用來「打開／關閉某個 controller 給子層級用」的是 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">cgroup.subtree_control</code>，寫入 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">+cpu -memory</code> 這種語法就能即時調整；而 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">cgroup.procs</code> 讀取時列出目前屬於這個 cgroup 的所有 PID（一行一個），<b>寫入一個 PID 進去，就等於把那個 process 搬進這個 cgroup</b>——沒有任何系統呼叫，就是普通的檔案寫入，這也是 Linux 核心一貫「一切皆為檔案」哲學在 cgroup 這層的具體體現（呼應 11/22 教過的那個主題）。</p>
+<p>從實作面往下看，核心用 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">struct cgroup_root</code> 代表「一棵階層」：裡面的 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">hierarchy_id</code> 是這棵階層的唯一編號，<code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">subsys_mask</code> 是一個位元遮罩，記錄「這棵階層上掛了哪些 controller」，<code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">nr_cgrps</code> 計數這棵階層底下總共有幾個 cgroup 節點（給 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">/proc/cgroups</code> 顯示用），而這個 struct 最後嵌了一個 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">struct cgroup cgrp</code>，就是這棵樹的根節點本身。<div style="margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;"><b style="color:#2c7357;">subsys_mask（子系統遮罩）</b>　struct cgroup_root 裡的一個位元遮罩欄位，每一個位元對應一種 controller（cpu、memory、io……），設起來代表「這個 controller 目前掛在這棵階層上」，核心靠這個遮罩快速判斷一棵階層上到底啟用了哪些資源控制子系統。</div>掛載 v1 階層時，每掛一次就會配置一份新的 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">cgroup_root</code>；而 v2 的統一階層在系統啟動時只會存在<b>唯一一份</b>，這直接對應前面講的「v1 多重階層 vs v2 單一階層」在資料結構層次上的具體差異。</p>
+<p>把這套一般機制接回昨天的真實例子：systemd 在開機後，會自動在統一階層底下，依照 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">system.slice</code>／<code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">user.slice</code> 分類，替每個系統服務與每個使用者 session 各自建立一個 cgroup（路徑類似 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">/sys/fs/cgroup/system.slice/sshd.service/</code>）；容器 runtime（Docker 背後的 runc、Kubernetes 用的 containerd）在啟動一個容器時，一樣是替它建立一個專屬 cgroup，然後把容器主行程的 PID 寫進那個 cgroup 的 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">cgroup.procs</code>。昨天教的 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">cpu.max</code> 這個檔案，就是放在這個具體的、某個服務或某個容器所在的那個葉節點目錄裡，和 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">cgroup.procs</code>、<code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">cgroup.subtree_control</code> 平行放在同一個目錄下——「這個限制到底管到誰」的答案，就是「寫入這個目錄 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">cgroup.procs</code> 裡的那些 process」，一點都不抽象。</p>
+<p>Edge case 與常見陷阱：目前主流發行版大多（跟隨 systemd 自己的預設切換）在 2021～2022 年前後把預設模式改成純 v2 統一階層，但仍存在「hybrid（混合）」模式讓部分舊版 v1 controller 跟 v2 並存以維持相容，若沒有事先確認系統實際處在哪一種模式，很容易對著錯誤的檔案路徑除錯；另外，在無特權的 rootless 容器情境下，要在使用者命名空間內建立巢狀 cgroup，需要父層明確「委派（delegate）」權限，否則常見的失敗模式是容器內看得到 cgroupfs 介面、卻因為權限不足寫不進去，這是排查容器資源限制問題時很常踩到的坑。</p>
+<p>與面試和實務的關聯：「Docker 的 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">--memory</code> 到底是怎麼生效的」「為什麼容器明明看起來還有空間卻被 OOM kill」這類 SRE／基礎架構面試裡很常見的追問，答案的第一層都要先回到今天這個機制——容器 process 活在某個葉節點 cgroup 裡，那個節點上啟用的 memory controller 用它自己的規則（跟昨天 cpu controller 用 quota/period 類似，但換成記憶體用量上限）去限制它，理解「階層如何組織 process、controller 如何掛上階層」是看懂任何一個具體 controller（今天複習的 cpu，或改天可能教到的 memory、io）行為的共同前提。</p>
+      </div>
+      
+      
+      
+    <div style="margin-top:14px;border-radius:4px;padding:14px 16px;background-color:#22252b;">
+      <div style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:11px;letter-spacing:1.5px;color:#a39d90;text-transform:uppercase;">📄 原始碼</div>
+      <div style="margin-top:8px;font-size:12px;color:#a39d90;"><a href="https://github.com/torvalds/linux/blob/master/include/linux/cgroup-defs.h#L666-L697" style="color:#a39d90;text-decoration:underline;">torvalds/linux（GitHub 鏡像，master）· include/linux/cgroup-defs.h#L666-L697 · struct cgroup_root</a></div><pre style="margin:8px 0 0;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:12.5px;line-height:1.6;color:#ece8dd;white-space:pre-wrap;word-break:break-word;">struct cgroup_root {
+	struct kernfs_root *kf_root;
+
+	/* The bitmask of subsystems attached to this hierarchy */
+	unsigned int subsys_mask;
+
+	/* Unique id for this hierarchy. */
+	int hierarchy_id;
+
+	/* A list running through the active hierarchies */
+	struct list_head root_list;
+	struct rcu_head rcu;	/* Must be near the top */
+
+	/* Number of cgroups in the hierarchy, used only for /proc/cgroups */
+	atomic_t nr_cgrps;
+
+	/* Hierarchy-specific flags */
+	unsigned int flags;
+
+	/* The path to use for release notifications. */
+	char release_agent_path[PATH_MAX];
+
+	/* The name for this hierarchy - may be empty */
+	char name[MAX_CGROUP_ROOT_NAMELEN];
+
+	/*
+	 * The root cgroup. The containing cgroup_root will be destroyed on its
+	 * release. This must be embedded last due to flexible array at the end
+	 * of struct cgroup.
+	 */
+	struct cgroup cgrp;
+};</pre>
+    </div>
+      
+    <div style="margin-top:14px;border:1px dashed #e2ddd0;border-radius:4px;padding:12px 16px;">
+      <div style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:11px;letter-spacing:1.5px;color:#2c7357;text-transform:uppercase;">NOTE · 補充</div>
+      <div style="margin-top:6px;font-size:13.5px;line-height:1.75;color:#7a766b;">
+        <p>今天跟 CS:APP 那邊「用物理上不同的儲存技術分層組織，換取速度/容量/成本的整體最佳化」剛好形成一組有趣的對照：CS:APP 的記憶體階層是「不同物理媒介疊起來」，cgroup 的階層是「同一群 process 按照管理需求疊起來」，但兩者都是用階層結構換取「每一層只需要處理跟自己相關的規模，不必一次面對整個系統」這個共同的工程好處。</p>
+<p>動手驗證：在一台 Linux 機器上執行 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">cat /sys/fs/cgroup/cgroup.controllers</code>，看看根層級目前開放哪些 controller；再執行 <code style="background-color:#22252b;color:#ece8dd;padding:1px 6px;border-radius:4px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:0.92em;">cat /proc/self/cgroup</code>，看看你現在這個 shell process 本身被分到哪一條 cgroup 路徑——親自對照今天講的「每個 process 恰好屬於一個 cgroup」這句話，而不是只停留在文件上的敘述。</p>
+      </div>
+    </div>
+    </div>
+              <div style="margin-top:34px;padding-top:14px;border-top:1px solid #e2ddd0;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:11.5px;line-height:2;color:#7a766b;"><a href="https://github.com/wisdompeak/LeetCode" style="color:#7a766b;text-decoration:underline;">LeetCode 題目彙整</a>　·　<a href="https://hackmd.io/@owlfox/csapptw/%2FQXOhm8FgRqmSbhGlK52Dlw" style="color:#7a766b;text-decoration:underline;">owlfox CS:APP 中文筆記</a>　·　<a href="https://www.cs.cmu.edu/afs/cs.cmu.edu/academic/class/15213-f15/www/lectures/11-memory-hierarchy.pdf" style="color:#7a766b;text-decoration:underline;">CMU 15-213（Fall 2015）第11講：The Memory Hierarchy 官方講義 PDF（涵蓋 §6.1-§6.3）</a>　·　<a href="https://www.bilibili.com/video/BV13s411w7Zr/?p=11" style="color:#7a766b;text-decoration:underline;">CMU 15-213（Fall 2015）第11講：The Memory Hierarchy（Bilibili 鏡像 BV13s411w7Zr P11）</a>　·　<a href="https://wiki.csie.ncku.edu.tw/linux/schedule" style="color:#7a766b;text-decoration:underline;">成大資工 Linux 核心課程 Week16 進度表</a>　·　<a href="https://docs.kernel.org/admin-guide/cgroup-v2.html" style="color:#7a766b;text-decoration:underline;">Linux 核心文件：Control Group v2</a>　·　<a href="https://man7.org/training/download/splc_cgroups_v1_slides.pdf" style="color:#7a766b;text-decoration:underline;">Michael Kerrisk（man7.org）：An Introduction to Linux Control Groups (cgroups)</a></div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
