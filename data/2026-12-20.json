@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-20",
+  "is_review": false,
+  "theme": "三個領域今天都在示範用一個便宜的局部估計值，去逼近原本算不起的全域最佳化——貪心合併用「目前最小的兩個」取代窮舉所有合併順序、cache 用 tag/set/offset 的位元切分取代逐一掃描整個主記憶體、EAS 用能耗表估計值取代真的量測硬體電流，三者都靠「可證明不劣」的局部規則換掉代價過高的精算或窮舉。",
+  "algo": [
+    {
+      "topic": "貪心演算法 + 最小堆：Huffman 式合併代價最小化（全新分類）",
+      "explanation_html": "<p>今天的子主題是「貪心演算法 + 最小堆：Huffman 式合併代價最小化」。這一類題目的共同骨架是：給你一堆數值（木棍長度、石頭重量、水杯數量……），每次操作要「合併」或「消耗」其中兩個，代價等於這兩個值的某種組合（通常是相加），目標是把所有數值合併成一個時，總代價最小。LeetCode 1167《Minimum Cost to Connect Sticks》是這一題型最乾淨的範例：每次挑兩根木棍接起來，代價是它們長度之和，接起來的新木棍可以再被挑選，問把所有木棍接成一根的最小總代價。</p>\n\n<p>核心直覺是：<b>每次都去合併「目前最小的兩個」</b>。原因可以用交換論證（exchange argument）證明：假設最優解裡，某一步合併的不是當前最小的兩個值 a、b（存在更小的 c、d 沒被選中），那麼把這一步換成合併 c、d，並不會讓總代價變差——因為代價較低的合併結果會被後續更多次加總，把「貴」的留到晚一點加總反而更有利；重複這個交換，最終一定能把最優解轉換成「每次都選最小兩個」的解，而總代價不變或更低。這保證了貪心策略的正確性，不是憑直覺猜的。</p>\n\n<div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#2f5f9e;\">交換論證（Exchange Argument）</b>　證明貪心最優性的標準手法：假設最優解不符合貪心規則，構造一次局部交換，證明交換後代價不會變差，從而把最優解「改造」成貪心解。</div>\n\n<p>這個問題其實就是在建構一棵<b>最優二元合併樹</b>——每次合併相當於把兩個節點接到一個新的父節點下面，父節點的權重是子節點之和，而每個原始數值最終被加總的次數，正好等於它在這棵樹裡的深度。這跟 Huffman 編碼的建構演算法一模一樣：Huffman 編碼也是每次挑「出現頻率最小的兩個符號」合併成一個新節點，讓出現頻率低的符號被放到樹的深處（編碼長、但出現次數少），出現頻率高的符號放淺層（編碼短）。差別只在於 Huffman 的「代價」解讀成平均編碼長度，而這裡的「代價」是直接的數值總和，但演算法骨架完全相同。</p>\n\n<div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#2f5f9e;\">Huffman 編碼</b>　一種無前綴碼（prefix-free code）壓縮演算法，用「每次合併頻率最小的兩個節點」的貪心策略建構一棵權重平衡的二元樹，讓總編碼長度最小。</div>\n\n<p>實作上用一個最小堆（min-heap）維護目前所有待合併的數值：每一輪 pop 出堆頂的兩個最小值，相加得到新值，一邊累加進總代價，一邊把新值 push 回堆裡，重複直到堆裡只剩一個元素。以 sticks = [2,4,3] 為例：堆裡初始是 {2,3,4}；第一輪取出 2 和 3，代價 +5，總代價 = 5，把 5 push 回去，堆變成 {4,5}；第二輪取出 4 和 5，代價 +9，總代價 = 14，push 回 9，堆只剩一個元素，結束。最終答案是 14，恰好對應「先接短的、再接長的」這個直覺。</p>\n\n<p>時間複雜度：n 個元素，每輪做 2 次 pop + 1 次 push，共 n-1 輪，每次堆操作 O(log n)，整體 O(n log n)；空間複雜度 O(n) 存堆。跟暴力法比較差距非常大——暴力法窮舉「所有可能的合併順序」本質上等於窮舉所有可能的二元合併樹形狀，這個數量等於 Catalan number（見下方數學推導），對 n=10 就已經是六位數量級，n=20 以上直接變成天文數字，而貪心+最小堆只要 O(n log n)。</p>\n\n<p>Edge case：只剩一個元素時直接回傳 0（不需要任何合併）；所有元素相同時，不管合併順序為何，總代價理論上都一樣（因為 Huffman 樹對相同權重節點的排列是對稱的），但程式仍然必須用堆正確執行，不能用捷徑跳過；數值範圍較大時（例如 LeetCode 原題值最大到 10^4、最多 10^4 根），要注意用 64-bit 累加避免總代價溢位 32-bit 整數。</p>\n\n<p>這個模式常見的兩種變形，今天一併看：<b>LeetCode 2335《Minimum Amount of Time to Fill Cups》</b>是退化版——因為只有冷/溫/熱三種水杯，狀態空間只有 3 維，不需要真的開一個堆，直接排序後用公式 max(最大值, ceil(總和/2)) 就能 O(1) 算出答案（下界來自兩個限制：最大的那杯怎麼樣都要單獨倒至少那麼多次；而每次最多消耗 2 個單位，所以至少要 ceil(總和/2) 次）。這題示範了「同樣的貪心精神，但狀態空間夠小時連資料結構都可以省掉」。另一種變形是 <b>LeetCode 2208《Minimum Operations to Halve Array Sum》</b>，它把「合併最小的兩個」反過來變成「每次砍半目前最大的值」：用最大堆（max-heap）每輪取出當前最大值減半放回去，直到總和減少超過原本的一半為止。這證明同一套「優先佇列 + 貪心」骨架可以用相反的排序方向解決性質相反的問題（最小化合併代價 vs. 最少操作數讓總和腰斬）。</p>\n\n<p>面試官常見追問：（1）如果資料是串流（online）、木棍是一根根陸續抵達而不是一次給定，你的最小堆要怎麼增量維護？（答案：堆本身天然支援增量 push，只是什麼時候觸發合併要額外設計）。（2）如果數值範圍已知且不大（例如都在 1~10^5 之間），能不能用計數排序（counting sort）或桶代替堆，把複雜度降到 O(n + V)？（3）為什麼不能先排序，再直接把頭尾兩個配對相加？（因為每次合併後的新值會回到堆裡繼續參與後續合併，不是一次性的靜態配對問題，排序後的位置關係在合併後就失效了）。（4）能不能用兩個佇列取代堆，把複雜度優化到 O(n)（如同 Huffman 編碼在輸入已排序時的 O(n) 做法）？——這題如果輸入先排序過，确实可以用一個「原始佇列」加一個「合併結果佇列」取代堆，因為合併出來的新值是遞增的，天生保持有序。</p>",
+      "derivation_html": "<p>暴力法窮舉「所有合併順序」為什麼會是指數爆炸？把 n 個數字兩兩合併、合併到剩一個的過程，等價於建構一棵「滿二元樹」（每個內部節點恰有 2 個子節點）、葉節點對應原始的 n 個數字。這種形狀的二元樹總數，正是第 (n-1) 個 Catalan number：</p>\n<p><code>C(n-1) = (2(n-1))! / ((n-1)! · n!)</code></p>\n<p>代入 n=10（也就是只有 10 根木棍），C(9) = 4862；n=20 時 C(19) 已經超過 17 億——而且這還只是「樹形狀」的數量，若再乘上葉節點可以互換位置的排列數，實際要窮舉的合併順序更多。相較之下，貪心 + 最小堆是 O(n log n)：n=20 時大約只要 20 × log₂20 ≈ 86 次基本比較量級的操作，跟指數成長的暴力法差了好幾個數量級，這正是「貪心+資料結構」比「暴力窮舉」強大的地方——用交換論證把搜尋空間從指數壓成一個可證明最優的線性對數流程。</p>",
+      "source_label": "自撰參考實作（通用演算法邏輯，非特定來源引用）",
+      "source_url": "",
+      "source_code": "# 自撰參考實作（通用貪心邏輯，非特定來源逐字引用）\n# LeetCode 1167. Minimum Cost to Connect Sticks\n# 時間 O(n log n)：n-1 輪，每輪 2 次 pop + 1 次 push，皆為 O(log n)\n# 空間 O(n)：堆本身大小\nimport heapq\n\ndef connectSticks(sticks: list[int]) -> int:\n    heapq.heapify(sticks)          # O(n) 建堆\n    total_cost = 0\n    while len(sticks) > 1:\n        a = heapq.heappop(sticks)  # 目前最小\n        b = heapq.heappop(sticks)  # 目前次小\n        cost = a + b\n        total_cost += cost\n        heapq.heappush(sticks, cost)\n    return total_cost\n",
+      "problems": [
+        {
+          "id": "1167",
+          "title": "Minimum Cost to Connect Sticks",
+          "url": "https://leetcode.com/problems/minimum-cost-to-connect-sticks/",
+          "note": "最小堆每輪合併最小兩值，Huffman 樹的建構邏輯，時間 O(n log n) 空間 O(n)"
+        },
+        {
+          "id": "1046",
+          "title": "Last Stone Weight",
+          "url": "https://leetcode.com/problems/last-stone-weight/",
+          "note": "最大堆模擬兩兩相消，同一骨架的簡化版，時間 O(n log n)"
+        },
+        {
+          "id": "2335",
+          "title": "Minimum Amount of Time to Fill Cups",
+          "url": "https://leetcode.com/problems/minimum-amount-of-time-to-fill-cups/",
+          "note": "狀態空間只有 3 維，可退化成 O(1) 公式 max(最大值, ceil(總和/2))，不需要堆"
+        },
+        {
+          "id": "2208",
+          "title": "Minimum Operations to Halve Array Sum",
+          "url": "https://leetcode.com/problems/minimum-operations-to-halve-array-sum/",
+          "note": "反方向變形：最大堆每輪砍半目前最大值，直到總和減少超過一半，時間 O(n log n)"
+        }
+      ],
+      "tip_html": "<p>延伸思考：這一套「貪心 + 優先佇列」骨架除了 Huffman 編碼，也出現在任務排程（如 LeetCode 621/767/1405 的字元重排與冷卻限制排程）與圖論的最小生成樹 Prim's Algorithm 裡——本質上都是「每一步都用一個會變動的優先度量，貪心挑出當下最好的選擇」。</p>\n<p>動手做：自己手刻一次 sticks = [1,8,3,5] 的最小堆合併過程（答案是 30），每一輪都寫下堆的內容與目前總代價，再跟上面的程式碼比對是否完全一致，特別留意「合併後的新值要放回堆裡繼續參與比較」這一步有沒有漏掉。</p>"
+    }
+  ],
+  "csapp": [
+    {
+      "chapter": "Ch.6",
+      "section": "6.3 Cache Memories",
+      "explanation_html": "<p>昨天（12/19）教到 Ch.6 §6.2 Locality：程式對記憶體的存取，不管是指令抓取還是資料存取，通常不是均勻散落在整個位址空間，而是會反覆集中在「時間上最近用過」與「空間上彼此相鄰」的位置附近（時間局部性、空間局部性）。今天接著進入 §6.3 Cache Memories——這一節要回答一個具體問題：既然程式有這種局部性，硬體要怎麼設計一塊「小、快、貴」的記憶體（SRAM cache），卡在 CPU 與「大、慢、便宜」的主記憶體（DRAM）之間，才能真正把局部性轉換成效能？</p>\n\n<p>Cache 的一般結構（general cache organization）是這樣的：整個 cache 被切成 S = 2^s 個 set（集合），每個 set 裡有 E 個 line（行），每個 line 能放 B = 2^b 個 byte 的一塊資料（block），外加一個 valid bit（標記這個 line 目前是否裝著有效資料）跟一個 tag（用來辨認這個 block 原本在主記憶體的哪個位置）。CPU 送出的 m 位元位址會被硬體自動拆成三段：最高的 t 位元是 tag，中間 s 位元是 set index（決定要去哪一個 set 找），最低 b 位元是 block offset（決定要存取這個 block 裡的第幾個 byte），滿足 m = t + s + b。</p>\n\n<div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#b0561a;\">Valid bit</b>　每個 cache line 都有一個有效位元，標記這個 line 裡的內容是不是真的對應到某塊主記憶體資料——開機剛啟動、或 cache 剛被配置時，所有 line 的 valid bit 都是 0，代表「裡面是垃圾值，不能用」，第一次存取一定是 miss。</div>\n\n<p>依照 E（每個 set 能放幾個 line）的不同，cache 分成三種配置：E=1 是<b>直接對映（direct-mapped）</b>，每個 block 只能放在唯一一個固定的 set 裡，硬體判斷最快、電路最簡單，但容易發生「兩個常輪流用到的位址剛好對映到同一個 set」而互相踢掉對方（conflict miss）；S=1（也就是只有一個 set，裡面有 E 條 line）是<b>全關聯（fully associative）</b>，一個 block 可以放進任何一個 line，衝突 miss 最少，但每次存取都要平行比較所有 line 的 tag，硬體成本隨 E 線性增加，只適合容量很小的場合（例如 TLB）；介於兩者之間、1 < E < C/B 的是<b>集合關聯（set associative）</b>，是目前主流 L1/L2/L3 cache 採用的折衷方案——先用 set index 快速縮小到一個小 set，再在 set 內部平行比較少數幾個 tag。</p>\n\n<div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#b0561a;\">Conflict Miss</b>　明明 cache 總容量還夠，但因為兩個不同位址的資料剛好被對映到同一個 set、而這個 set 的 line 數不夠放下兩者，導致它們互相把對方踢出去造成的 miss；直接對映 cache（E=1）最容易發生，把 E 提高（變成 set associative）可以緩解。</div>\n\n<p>定址流程逐步拆解：CPU 發出一個位址，硬體先切出中間 s 位元得到 set index，直接定位到唯一一個候選 set；接著在這個 set 的 E 個 line 裡逐一（或平行）比較每個 line 的 tag 是否等於位址高位的 t 位元、且該 line 的 valid bit 是 1——只要找到一個同時滿足這兩個條件的 line，就是 <b>cache hit</b>，用最低 b 位元的 block offset 直接從這個 line 的 block 裡取出需要的 byte；如果 set 裡沒有任何一個 line 同時滿足 tag 相符與 valid，就是 <b>cache miss</b>，必須向下一層記憶體（例如主記憶體）要回整個 block，把它放進這個 set 裡的某個 line（可能要先踢掉一個舊的 line，這就是替換策略的問題），再重新比對一次。</p>\n\n<p>具體走一遍例子：假設有一個 8KB、直接對映（E=1）、block size 為 32 bytes 的 cache，位址寬度 m=32 位元。b=5（因為 2^5=32），E=1 時 S = C/B = 8192/32 = 256，s=8（因為 2^8=256），t = 32 - 8 - 5 = 19。如果 CPU 存取位址 0x1F30（二進位 0001 1111 0011 0000），從低位往高位切：最低 5 位元 10000（十進位 16）是 block offset；接著 8 位元 00111001（十進位 57）是 set index，代表要去第 57 個 set；剩下最高 19 位元 0000000000011111 是 tag，拿去跟第 57 個 set 裡那一條 line 的 tag 比對，相符且 valid 才算 hit。</p>\n\n<p>Miss 依成因可以分成三類：<b>cold miss（compulsory miss）</b>是程式第一次存取某個 block、cache 裡根本還沒有它的資料，不管 cache 怎麼設計都躲不掉；<b>conflict miss</b>如上面提到，是對映到同一個 set 的 line 數不夠而互踢；<b>capacity miss</b>是即使是全關聯 cache，總容量也裝不下工作集（working set），一定會有東西被換出去。經典的 thrashing 範例：如果程式裡兩個陣列剛好步幅對齊、導致它們的某些 block 總是映到同一個 set，在直接對映 cache 下會造成「每次存取 A 就把 B 踢出去、存取 B 又把 A 踢出去」的反覆 miss，即使整個 cache 遠大於這兩個陣列目前用到的部分，這是教科書上用來說明「capacity 夠不代表 conflict 不會發生」的經典陷阱。</p>\n\n<p>寫入也分兩個決策：cache hit 時要不要「立刻」把寫入同步到下一層記憶體——<b>write-through</b>每次寫都同步往下層寫一份（簡單但頻寬成本高），<b>write-back</b>只在這個 line 真的要被換出時才一次寫回（用一個 dirty bit 標記這個 line 有沒有被改過，減少寫入次數但邏輯更複雜）；cache miss 時要不要把這個 block 先搬進 cache 再寫——<b>write-allocate</b>會，<b>no-write-allocate</b>則直接穿過 cache 寫到下一層。大多數現代 cache（包括 x86 的 L1d）採用 write-back + write-allocate 的組合，因為能更好地利用後續可能發生的空間/時間局部性。</p>\n\n<p>這一節是後面 §6.4 Writing Cache-Friendly Code（例如矩陣乘法要不要做 loop blocking/tiling）、§6.5（量化 cache 對程式效能的實際影響）的理論基礎，也是 CS:APP 配套的 Cache Lab 作業要模擬的機制。面試上常見的延伸：為什麼 stride-1（連續存取）的陣列遍歷比 stride-N 快很多（因為空間局部性讓同一個已載入的 block 能被重複使用）、為什麼多執行緒程式要注意 false sharing（不同執行緒各自寫的變數剛好落在同一個 cache line，造成不必要的 cache coherence 流量）——這些都是今天這套 set/line/tag 模型的直接應用。</p>",
+      "derivation_html": "<p>位址拆分的三個數字 t、s、b 不是隨便訂的，而是由 cache 的三個硬體參數反推出來：block size B = 2^b（b 位元才夠表示 block 裡每一個 byte 的 offset）、set 數 S = 2^s（s 位元才夠表示要挑 S 個 set 裡的哪一個）、位址總寬度 m（t 位元是剩下的，t = m − s − b）。而 cache 總容量 C 與這三者的關係是 <code>C = S × E × B</code>（集合數 × 每集合的 line 數 × 每個 line 的 byte 數）。</p>\n<p>代入今天的例子：C=8192 bytes、B=32 bytes、E=1（直接對映）→ S = C/(E×B) = 8192/32 = 256 = 2^8，所以 s=8；B=32=2^5，所以 b=5；若位址寬度 m=32，則 t = 32 − 8 − 5 = 19。這組 (t,s,b) = (19,8,5) 完全由硬體的 C、E、B 決定，跟程式存取的內容無關——這也是為什麼同一顆 CPU 的 cache 參數固定後，任何位址都能用同一套拆法去判斷 hit/miss。</p>",
+      "source_label": "",
+      "source_url": "",
+      "source_code": "",
+      "tip_html": "<p>jserv 在成大 Linux 核心課程 Week12 補充過 CPU Cache 的實務角度（Ulrich Drepper 論文與 cpumemory 繁中翻譯），可以對照今天這套 CS:APP 的理論模型，看看真實硬體文件怎麼描述同一件事。</p>\n<p>動手做：在自己電腦上執行 <code>getconf -a | grep -i cache</code>（Linux/macOS）或查看 <code>/sys/devices/system/cpu/cpu0/cache/</code> 底下各個 <code>index*/size</code>、<code>coherency_line_size</code>、<code>ways_of_associativity</code>，把讀到的真實 C、B、E 數字代入今天的公式，自己反推一次你電腦 L1 cache 的 s、t 位元數。</p>"
+    }
+  ],
+  "linux": [
+    {
+      "topic": "第16週 Energy-Aware Scheduling（能源感知排程，EAS）",
+      "explanation_html": "<p>12/18 教過 Control Groups（cgroup 階層式資源管理）、12/19 教過 Core Scheduling，兩者都出自成大 Linux 核心課程第 16 週指定教材《Demystifying the Linux CPU Scheduler》第 4 章。但第 16 週的教材清單裡，在這些章節「之前」其實還有一塊沒教過的子主題：第 2.5 節 <b>Energy-Aware Scheduling（EAS，能源感知排程）</b>。今天補上這一塊，把第 16 週的指定主題教完整，明天才正式進入第 17 週（即時 Linux 基礎建設）。</p>\n\n<p>背景動機：傳統 CFS（Completely Fair Scheduler）設計時的假設場景是伺服器與桌機，排程器的優化目標幾乎只有「吞吐量」與「公平性」。但 Linux 現在大量跑在手機、穿戴裝置這類電池供電、散熱空間又小的嵌入式裝置上，這些場景更在乎耗電與發熱——CPU 跑太熱甚至會被硬體自己降頻（thermal throttling），反而拖垮效能，形成「為了快而跑熱、跑熱又變慢」的惡性循環。EAS 就是為了讓排程器在決定「把這個 task 放到哪顆 CPU 上」時，不是只看誰比較閒，而是連「放上去之後整個系統要多耗多少電」都一併估算進去。</p>\n\n<div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#2c7357;\">Performance Domain（PD）</b>　一組共享電壓／頻率調節（DVFS）的 CPU 集合——同一個 PD 裡的 CPU 要嘛一起升頻、要嘛一起降頻，不能各自獨立調整。EAS 的能耗估算是以 PD 為單位進行的，因為能耗表（Energy Model）本來就是按 PD 建立的。</div>\n\n<p>EAS 之所以能估算「放上去要多耗多少電」，是因為每個 Performance Domain（PD）都掛了一張 <b>Energy Model（EM）</b> 能耗表，由 cpufreq driver（例如 cpufreq-dt）在開機時餵給核心：這張表列出這個 PD 在每一個 OPP（Operating Performance Point，也就是每一檔可用的電壓/頻率組合）下，大概要消耗多少功率。有了這張表，核心就能在不用真的量測硬體電流的情況下，用「目前這個 PD 的忙碌程度會落在哪個 OPP 檔位」估出一個相對能耗數字。</p>\n\n<div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#2c7357;\">Operating Performance Point（OPP）</b>　CPU 可以運作的一組「電壓＋頻率」組合，通常同一顆 SoC 會定義好幾檔 OPP（例如低功耗的 800MHz/0.9V 到全速的 2.4GHz/1.2V），Energy Model 對每一檔 OPP 都標了對應的估計功耗，排程器藉此判斷落在哪一檔比較省電。</div>\n\n<p>要把「估計的忙碌程度」跟「能耗表」接起來，需要一個共通的度量單位：Linux 把所有 CPU 的運算能力正規化到 <b>capacity</b> 這把尺上，最高統一定成 1024（跟前兩天教過的 PELT utilization 用的是同一個 1024 刻度），這樣異質架構（例如 Arm big.LITTLE 的小核跟大核）的運算能力才能直接比大小：小核的 capacity 可能只有 400 多，大核可能接近 1024。EAS 要幫一個 task 挑 CPU 時，不只要看哪顆 CPU 耗能最低，還得確認這顆 CPU 的剩餘 capacity 真的夠放下這個 task（不能只看省電就選，選了卻讓這顆 CPU 過載也不行）。</p>\n\n<p>實際的決策函式是 <code>find_energy_efficient_cpu()</code>（定義在 <code>kernel/sched/fair.c</code>，由 <code>select_task_rq_fair()</code> 在喚醒任務時呼叫）：它先圈出一組候選 CPU，然後對每一個 Performance Domain 呼叫 <code>compute_energy()</code>，分別估算「如果把這個 task 放進這個 PD 裡的某顆候選 CPU，整個 PD 的能耗會變成多少」；比較完所有候選後，優先挑能耗估計最低、同時 capacity 又足夠（不會讓任務的 utilization 超過該 CPU 容量，也就是程式碼裡 <code>util_fits_cpu()</code> 判斷的 fits）的那一顆；如果所有候選都差不多省電、或是原本待的 CPU 本身就夠好，就會傾向留在原地，省掉搬遷任務本身要付出的 cache 重新預熱成本。</p>\n\n<p>EAS 跟前兩天教過的 PELT（Per-Entity Load Tracking）是上下游關係：PELT 負責用指數衰減的方式持續估計「每個 task、每顆 CPU 目前的平均利用率」，這個利用率訊號就是 EAS 用來判斷「這顆 CPU 還能不能放下這個 task」的輸入——沒有 PELT 提供的 utilization 估計，EAS 根本沒有東西可以拿去跟 capacity 比較。可以說 PELT 是量測層、EAS 是決策層，兩者疊在一起才構成一套完整的「感知負載、進而感知能耗」的排程機制。</p>\n\n<p>限制與 edge case：EAS 目前只在偵測到硬體是「異質多核」（例如 Arm big.LITTLE，各 CPU 的 capacity 明顯不同）時才會啟用，在同質多核（所有 CPU 運算能力一樣）平台上啟用 EAS 反而沒有意義，核心會自動退回一般的 capacity-aware 負載平衡；另外，當系統整體負載已經很高（<b>over-utilization</b>，根據 jserv 筆記的說法，門檻抓在整體 capacity 用掉大約八成左右）時，EAS 會直接讓出決策權給一般的負載平衡邏輯，不再精算能耗——因為這個狀態下系統的首要目標已經變成「不要讓任何一顆 CPU 過載」，省電反而要往後排。</p>\n\n<div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#2c7357;\">Over-utilization</b>　當系統裡所有 CPU 的利用率加總起來已經逼近或超過整體容量上限時的狀態，這時候 EAS 會暫停精算能耗，把排程決策交還給一般的 capacity-aware 負載平衡機制，因為避免過載已經比省電更優先。</div>\n\n<p>與面試/實務的關聯：手機 SoC 廠商（高通、聯發科等）在客製化 Android 核心的 <code>schedutil</code> 調頻器與 EAS 參數時，這套「utilization 估計 + 能耗表 + 貪心挑選省電又夠用的 CPU」的模式是最常被拿出來討論的真實案例；如果面試被問到「怎麼設計一個兼顧效能與功耗的排程器」，EAS 的三層結構（PELT 量測 → Energy Model 估算 → find_energy_efficient_cpu 貪心挑選）是一個可以具體引用、而不是空談的設計範例。</p>",
+      "derivation_html": "",
+      "source_label": "torvalds/linux · kernel/sched/fair.c · find_energy_efficient_cpu() 與 compute_energy()（函式開頭，master 分支）",
+      "source_url": "https://github.com/torvalds/linux/blob/master/kernel/sched/fair.c",
+      "source_code": "/* 來源：torvalds/linux（master 分支）kernel/sched/fair.c\n   函式：compute_energy() 與 find_energy_efficient_cpu()（逐字抄錄開頭部分；\n   此環境無法核對精確行號，故 source_label 不標示行號，只標示函式名稱） */\n\nstatic inline unsigned long\ncompute_energy(struct energy_env *eenv, struct perf_domain *pd,\n\t       struct cpumask *pd_cpus, struct task_struct *p, int dst_cpu)\n{\n\tunsigned long max_util = eenv_pd_max_util(eenv, pd_cpus, p, dst_cpu);\n\tunsigned long busy_time = eenv->pd_busy_time;\n\tunsigned long energy;\n\n\tif (dst_cpu >= 0)\n\t\tbusy_time = min(eenv->pd_cap, busy_time + eenv->task_busy_time);\n\t/* ...（中略，compute_energy 其餘依能耗表查表、加總能耗的邏輯）... */\n\nstatic int find_energy_efficient_cpu(struct task_struct *p, int prev_cpu)\n{\n\tstruct cpumask *cpus = this_cpu_cpumask_var_ptr(select_rq_mask);\n\tunsigned long prev_delta = ULONG_MAX, best_delta = ULONG_MAX;\n\tunsigned long p_util_min = uclamp_is_used() ? uclamp_eff_value(p, UCLAMP_MIN) : 0;\n\tunsigned long p_util_max = uclamp_is_used() ? uclamp_eff_value(p, UCLAMP_MAX) : 1024;\n\tstruct root_domain *rd = this_rq()->rd;\n\tint cpu, best_energy_cpu, target = -1;\n\tint prev_fits = -1, best_fits = -1;\n\tunsigned long best_actual_cap = 0;\n\tunsigned long prev_actual_cap = 0;\n\tstruct sched_domain *sd;\n\tstruct perf_domain *pd;\n\tstruct energy_env eenv;\n\t/* ...（中略，其餘逐一走訪候選 CPU、呼叫 compute_energy 比較並挑選的邏輯）... */\n",
+      "tip_html": "<p>jserv 的這篇筆記目前標示為 WIP（撰寫中），內容以 Energy Model、capacity、big.LITTLE、cpufreq/schedutil 的概念說明為主；搜尋 YouTube「jserv linux 核心」與「成大 linux 核心」皆沒有找到明確對應 EAS 這個子主題、且經核對主題相符的課程錄影，因此今天只附上筆記，不附影片連結，誠實標註而不是亂掛一個不相關的連結。</p>\n<p>動手做：自己 clone 一份 kernel 原始碼，執行 <code>grep -n \"find_energy_efficient_cpu\\|compute_energy\" kernel/sched/fair.c</code>，從 <code>select_task_rq_fair()</code> 開始往下追一次完整呼叫路徑，看看 EAS 判斷式真正被觸發的條件（<code>sched_energy_enabled()</code>）寫在哪裡。</p>"
+    }
+  ],
+  "sources": [
+    {
+      "label": "LeetCode 1167 Minimum Cost to Connect Sticks",
+      "url": "https://leetcode.com/problems/minimum-cost-to-connect-sticks/"
+    },
+    {
+      "label": "LeetCode 題目彙整 wisdompeak/LeetCode",
+      "url": "https://github.com/wisdompeak/LeetCode"
+    },
+    {
+      "label": "CMU 15-213 (Fall 2015) 第12講：Cache Memories",
+      "url": "https://www.bilibili.com/video/BV13s411w7Zr?p=12"
+    },
+    {
+      "label": "owlfox CS:APP 中文筆記",
+      "url": "https://hackmd.io/@owlfox/csapptw/%2FQXOhm8FgRqmSbhGlK52Dlw"
+    },
+    {
+      "label": "CS:APP 筆記章節架構 hackmd.io/@sysprog/CSAPP",
+      "url": "https://hackmd.io/@sysprog/CSAPP"
+    },
+    {
+      "label": "jserv Linux 核心課程筆記：Energy-Aware Scheduling (EAS)",
+      "url": "https://hackmd.io/@sysprog/linux-scheduler-8"
+    },
+    {
+      "label": "Linux 核心文件 Documentation/scheduler/sched-energy.rst",
+      "url": "https://raw.githubusercontent.com/torvalds/linux/master/Documentation/scheduler/sched-energy.rst"
+    },
+    {
+      "label": "成大資工 Linux 核心課程進度表 第16週",
+      "url": "https://wiki.csie.ncku.edu.tw/linux/schedule"
+    }
+  ]
+}
