@@ -96,4 +96,5 @@
 主線: 用便宜的局部估計值逼近算不起的全域最佳化 | 2026-12-20 | 演算法: 貪心演算法 + 最小堆 Huffman 式合併代價最小化，全新分類（1167/1046/2335/2208）| CS:APP: Ch.6 §6.3 Cache Memories | Linux: 第16週 Energy-Aware Scheduling（能源感知排程 EAS，接續 12/19 的 Core Scheduling，補齊第16週教材）
 主線: 三個領域今天都在示範「邏輯完全正確、漸進複雜度不變的同一個演算法，換一種存取/執行順序，效能就能差好幾倍」| 2026-12-21 | 演算法: 二元搜尋樹的中序性質，Validate BST／BST Iterator 攤銷 O(1)／Inorder Successor，全新分類（98/173/285/538）| CS:APP: Ch.6 §6.4 Writing Cache-Friendly Code | Linux: 第16週 現代硬體架構上的演算法：以 Binary Search 為例（分支預測與 cache 效應、branchless／monobound binary search，接續 12/20 補齊的第16週教材）
 主線: 三個領域今天都在示範「只要主動捨棄掉已經確定用不到的舊東西，或是把本來綁在一起的計算拆成互不相依的幾條線，就能用一樣的邏輯、一樣的漸進複雜度做到更高的效率」 | 2026-12-22 | 演算法: 單調佇列 Monotonic Deque，滑動視窗最大值與其 DP 優化變形，全新分類（239/1438/862/1425）| CS:APP: Ch.6 §6.5 Putting It Together: The Impact of Caches on Program Performance | Linux: 第16週 CS:APP 第5章重點提示對應的核心實例：csum_partial() 雙累加鏈 ILP 設計（接續 12/21 的 Binary Search 主題）
+2026-12-23 | 演算法: 雙向廣度優先搜尋 Bidirectional BFS，從兩端同時搜尋縮小搜尋空間，全新分類（127/126/752/433）| CS:APP: Ch.6 §6.6 Summary（第六章總結，第6章完成）| Linux: 第16週 Linux-Kernel Memory Ordering: Help Arrives At Last!（LKMM 專案緣起與 herd7 litmus test 工具鏈，接續 12/22 的 csum_partial() 主題，補齊第16週教材）
 <!-- LOG END -->
