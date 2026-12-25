@@ -1,0 +1,112 @@
+{
+  "date": "2026-12-25",
+  "is_review": false,
+  "theme": "三個領域今天都在示範「只在真正需要時才整合進新東西、其餘維持原狀」——House Robber DP 只在納入某元素能讓結果變好時才選它、靜態連結器只在某符號還懸而未決時才從函式庫裡抽入對應的目標檔、Linux 核心為了修 Y2038 問題選擇新增一整組 *_time64 系統呼叫而完全不去動舊呼叫，三者都是同一招「選擇性新增，盡量不驚動既有狀態」。",
+  "algo": [
+    {
+      "topic": "不相鄰元素動態規劃：House Robber 系列（線性／環狀／值域壓縮變形）",
+      "explanation_html": "<p>核心概念：給一排房子，每間房子有金額，相鄰兩間不能同時偷（會觸發警報），求能偷到的最大總金額。這是「選或不選＋相鄰互斥」約束下的最優化問題，屬於線性動態規劃最基礎但延伸性極廣的一個範式——幾乎任何「選取一組元素、但相鄰或太接近的選擇會互斥」的題目，骨架都可以套用同一套思路：活動排程的間隔限制、資源分配不能連續分給同一區段、股票交易後需要冷卻期等，本質上都是同一個問題的變裝。</p><p>運作原理逐步拆解：定義 dp[i] 為「只考慮前 i 間房子時，能偷到的最大金額」。對第 i 間房子，只有兩種互斥的決策——(a) 不偷第 i 間，答案就是 dp[i-1]；(b) 偷第 i 間，那麼第 i-1 間一定不能偷，答案是 dp[i-2] + nums[i]。因為這兩種決策互斥且窮舉了所有可能，所以 dp[i] = max(dp[i-1], dp[i-2] + nums[i])，邊界條件 dp[-1] = 0（沒有房子）、dp[0] = nums[0]。這個遞推本身就是教科書等級「選或不選」DP 範式最乾淨的呈現。</p><div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#2f5f9e;\">最優子結構（Optimal Substructure）</b>　一個問題的最優解，可以由它子問題的最優解組合而成，而不必重新窮舉整個解空間；House Robber 的 dp[i] 遞推正是建立在「前 i-1 間與前 i-2 間的最優解已經算好」這個假設上。</div><p>具體例子：走一遍 nums = [2, 7, 9, 3, 1]。dp[0]=2，dp[1]=max(2,7)=7，dp[2]=max(7, 2+9)=11，dp[3]=max(11, 7+3)=11，dp[4]=max(11, 11+1)=12。最終答案是 12，對應偷第 0、2、4 間房子：2+9+1=12，中間的第1、3間因為跟相鄰房子衝突而被跳過。</p><p>Edge cases：陣列為空時直接回傳 0；只有一間房子時直接回傳該房子金額；陣列長度為 2 時答案是 max(nums[0], nums[1])；所有金額相同時，策略會自然變成「隔一個選一個」，n 為奇數時最優解固定選所有偶數 index，n 為偶數時兩種間隔方式金額相同但選法不同；LeetCode 原題保證金額非負，但若延伸題目允許負值，遞推式本身依然成立，只是不能再假設「偷越多間越好」，必須老實把 DP 跑完而不能用貪心捷徑。</p><p>與暴力解法的完整比較：窮舉所有子集合，對每個子集合檢查是否存在相鄰元素，合法才計算總和取最大值——子集合數量 2^n，每個子集合檢查相鄰合法性要 O(n)，總時間 O(n·2^n)，空間 O(n)（遞迴深度或暫存子集合）。改用由上而下的記憶化遞迴可以消除重疊子問題，時間降到 O(n)，但遞迴呼叫堆疊與 memo 陣列仍占 O(n) 額外空間。再進一步改成由下而上遞推、且只保留前兩個狀態（滾動變數），空間可以壓縮到 O(1)。「暴力 → 記憶化 → 滾動變數」這三層改良，是動態規劃教學的標準進程，也是面試官最常順勢追問「能不能再省空間」的地方，詳細複雜度對照見下方數學推導。</p><p>常見變形模式一：House Robber II（環狀街道，213 題）把房子排成一個圈，第一間與最後一間相鄰，打破了線性 DP「頭尾無關」的假設。標準處理技巧：既然頭尾不能同時被偷，就把環拆成兩個獨立的線性子問題——「不考慮最後一間」(nums[0..n-2]) 與「不考慮第一間」(nums[1..n-1])，分別跑一次線性版 House Robber，取兩者較大值。正確性來自於：任何合法方案最多只能動用頭尾其中一個（或都不動用），兩個子問題的結果聯集恰好涵蓋了所有合法方案。</p><p>常見變形模式二：Delete and Earn（740 題）給一個整數陣列，每次選一個數字 nums[i] 刪除並得分 nums[i]，但必須同時刪除所有數值為 nums[i]-1 與 nums[i]+1 的元素。乍看與房子排隊無關，轉換後卻完全是同一個骨架：先用桶計數把數值值域壓縮成「值 v 的總收益 = v × 出現次數」的陣列，接著「選了值 v 就不能選 v-1 或 v+1」正好對應「選了 index i 就不能選 i-1 或 i+1」的 House Robber 遞推，因為值域是連續整數，相鄰值的互斥關係直接映射成陣列相鄰 index 的互斥關係。這是把看似不相干的題目「歸約」到已知骨架的典型面試技巧。</p><div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#2f5f9e;\">歸約（Reduction）</b>　把一個新問題轉換成某個已知解法的舊問題，重用舊問題的演算法來解新問題，是演算法設計與面試中最常見、也最具威力的思維工具之一。</div><p>面試官常見追問：(a)「如果要印出實際被偷的房子清單，不只是總金額？」——額外記錄每個 dp[i] 是從 dp[i-1] 還是 dp[i-2]+nums[i] 轉移過來，最後從後往前回溯，跟 LCS、編輯距離回溯選擇路徑的做法同一套路。(b)「如果房子數量多達 10^9 間，金額序列本身是某個已知線性遞迴生成的呢？」——單純 O(n) DP 太慢，需要把遞迴關係寫成矩陣形式，用矩陣快速幂在 O(log n) 內求值，這正好呼應我們 11/26 教過的矩陣快速幂技巧：House Robber 的遞推本質上和費波那契一樣是二階線性遞迴，一樣能寫成 2x2 矩陣。(c)「相鄰約束從『距離 1』放寬成『距離至少 k』呢？」——dp[i] = max(dp[i-1], dp[i-k-1] + nums[i])，只要把 dp[i-2] 換成 dp[i-k-1]，骨架完全不變；這測試的是你是否真的理解遞推背後「互斥窗口」的本質，而不是死背公式。</p><p>面試與實務關聯：House Robber 系列看似簡單的玩具題，卻乾淨地展示了「狀態定義 → 轉移方程 → 邊界條件 → 空間壓縮」整套動態規劃方法論，是 Google、Meta 這類公司面試中常被用來測試候選人「能不能把直覺寫成嚴謹遞推、並主動討論空間複雜度優化」的入門級但高鑑別度題目；練熟這個骨架後，遇到帶有「相鄰互斥」「冷卻期」「值域壓縮」特徵的變形題，都能快速辨認出同一套解法，省下大量臨場想解法的時間。</p>",
+      "derivation_html": "<p>三種解法的時間／空間複雜度對照：暴力窮舉子集合 — 時間 O(n·2^n)、空間 O(n)；由上而下記憶化遞迴 — 時間 O(n)、空間 O(n)（遞迴堆疊 + memo 陣列）；由下而上滾動變數版 — 時間 O(n)、空間 O(1)。</p><p>為什麼 dp[i] = max(dp[i-1], dp[i-2]+nums[i]) 是正確的（最優子結構證明骨架）：設 OPT(i) 為前 i 間房子的最優解。任何一個合法方案對第 i 間房子只有「偷」或「不偷」兩種互斥情況，窮舉了所有可能——若不偷第 i 間，問題完全退化成前 i-1 間的子問題，其最優解正是 OPT(i-1)；若偷第 i 間，第 i-1 間依規則不能偷，剩下的決策空間完全等價於「前 i-2 間房子的最優化問題」再加上 nums[i]，也就是 OPT(i-2)+nums[i]。因為這兩種情況互斥且窮盡所有可能，OPT(i) 必定是兩者之一，取較大值即為所求，這就是交換論證（exchange argument）的標準寫法：假設有更好的第三種方案，它對第 i 間房子的決策必然落在「偷」或「不偷」兩者之一，因此已經被涵蓋在上述兩個分支裡，與「存在更好方案」矛盾。</p>",
+      "source_label": "自行撰寫參考實作（Python）：House Robber 線性版與空間壓縮版",
+      "source_code": "def rob(nums):\n    # Time: O(n), Space: O(1)\n    prev2, prev1 = 0, 0  # prev2 = dp[i-2], prev1 = dp[i-1]\n    for x in nums:\n        prev2, prev1 = prev1, max(prev1, prev2 + x)\n    return prev1\n\ndef rob_circular(nums):\n    # House Robber II: Time O(n), Space O(1)\n    if len(nums) == 1:\n        return nums[0]\n    return max(rob(nums[:-1]), rob(nums[1:]))\n",
+      "problems": [
+        {
+          "id": "198",
+          "title": "House Robber",
+          "url": "https://leetcode.com/problems/house-robber/",
+          "note": "最基礎的線性版本，dp[i]=max(dp[i-1],dp[i-2]+nums[i])，時間 O(n) 空間可壓縮至 O(1)"
+        },
+        {
+          "id": "213",
+          "title": "House Robber II",
+          "url": "https://leetcode.com/problems/house-robber-ii/",
+          "note": "環狀街道版，拆成「去頭」與「去尾」兩個線性子問題各跑一次再取較大值，時間 O(n) 空間 O(1)"
+        },
+        {
+          "id": "740",
+          "title": "Delete and Earn",
+          "url": "https://leetcode.com/problems/delete-and-earn/",
+          "note": "歸約到 House Robber：先用桶計數把值域壓縮成收益陣列，再套用相同遞推，時間 O(n+maxVal) 空間 O(maxVal)"
+        },
+        {
+          "id": "2140",
+          "title": "Solving Questions With Brainpower",
+          "url": "https://leetcode.com/problems/solving-questions-with-brainpower/",
+          "note": "相鄰約束從固定距離 1 放寬成依題目給定、逐題不同的距離，dp[i]=max(dp[i+1], points[i]+dp[i+brainpower[i]+1])，時間 O(n) 空間 O(n)"
+        }
+      ]
+    }
+  ],
+  "csapp": [
+    {
+      "chapter": "Ch.7",
+      "section": "7.2 Static Linking",
+      "explanation_html": "<p>核心概念與承接：12/24 教過 compiler driver 其實只是幕後調度 cpp/cc1/as/ld 四個階段的「總管」，今天深入 ld（連結器）實際在做的第一件大事：靜態連結（static linking）。靜態連結的目標是把多個獨立編譯出來的可重定位目標檔（.o）以及它們依賴的函式庫程式碼，合併成一個可以直接載入執行的完整可執行目標檔，過程中要解決兩個核心任務：符號解析（symbol resolution，把每個函式／變數的引用跟它實際定義的位置配對）、重定位（relocation，把合併後程式碼與資料的位址填進去）。本節聚焦在「靜態函式庫」這個讓符號解析變得有效率、可選擇性納入程式碼的機制。</p><div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#b0561a;\">可重定位目標檔案（Relocatable Object File）</b>　.o 檔，包含程式碼、資料與尚未決定最終位址的「重定位項目」，必須經過連結才能變成可執行檔。</div><p>為什麼需要靜態函式庫：想像像 C 標準函式庫這種包含成百上千個函式（printf、malloc、strcpy……）的集合，如果直接把這些函式各自編譯成獨立 .o 檔發佈給使用者，使用者的連結指令就得手動列出每一個用到的 .o 檔名——既不切實際也很難維護。Unix 的解法是 ar 工具：把一堆相關的可重定位目標檔打包、加上一個成員目錄索引，合併成單一的歸檔檔（archive），副檔名慣例用 .a（archive 的縮寫），例如標準 C 函式庫就是 libc.a。使用者只要在連結時給一個 -lc 旗標，連結器就知道去找 libc.a，並且「只抽出真正用得到的成員 .o 檔」，而不是把整個函式庫全部塞進最終執行檔。</p><div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#b0561a;\">靜態函式庫／歸檔檔（Static Library / Archive）</b>　ar 工具打包多個 .o 檔並加上成員索引表後產生的檔案，連結時連結器可以選擇性抽取其中需要的成員，而非整包納入最終執行檔。</div><p>連結器實際演算法逐步拆解：ld 會維護三個集合，由左到右掃過命令列上每一個輸入檔案（目標檔或函式庫）：E（已經確定要併入最終執行檔的目標檔集合）、U（目前還沒解析到定義、懸而未決的符號集合）、D（已經被某個 E 裡的目標檔定義過的符號集合）。遇到一般的 .o 檔，直接加進 E，它定義的符號加進 D，它引用但目前 D 裡沒有的符號加進 U。遇到一個歸檔檔（.a），連結器會逐一掃描裡面每個成員 .o 檔：只要這個成員能解析 U 裡至少一個懸而未決的符號，就把它併入 E（同時更新 U、D）；如果這個成員解析不了任何目前 U 裡的符號，就跳過不理它。掃完所有輸入檔後，如果 U 還有剩（代表某些符號永遠沒被定義），連結器就回報 undefined reference 錯誤並中止。</p><p>具體例子（真實 CS:APP 課程範例）：用 CMU 15-213 課程附的 static linking 範例——main2.c 呼叫 addvec()，addvec.c 定義 addvec()（順便也定義了全域變數 addcnt），multvec.c 定義 multvec()。建置流程是先各自編譯成 main2.o、addvec.o、multvec.o，再用 <code>ar rcs libvector.a addvec.o multvec.o</code> 把 addvec.o 跟 multvec.o 打包成函式庫 libvector.a，最後 <code>gcc -static -o prog2c main2.o -L. -lvector</code> 把 main2.o 跟這個函式庫連結。照 E/U/D 演算法走一遍：main2.o 先進 E，U 裡出現 addvec（main2.o 呼叫了它但自己沒定義）；掃到 -lvector 時，連結器檢查 libvector.a 裡的成員，發現 addvec.o 剛好定義了 addvec，解析了 U 裡的 addvec，於是 addvec.o 被拉進 E；但 multvec.o 不定義 main2.o 目前需要的任何符號（main2.o 根本沒呼叫 multvec），所以 multvec.o 完全不會被拉進最終的 prog2c 執行檔——即使它明明跟 addvec.o 包在同一個 .a 檔案裡。這正是「選擇性抽取」的具體展示：同一個函式庫裡，用不到的部分就是不會進最終的 binary。</p><p>經典陷阱——命令列順序：因為 E/U/D 演算法是「由左到右單趟掃描」，函式庫在命令列上的位置至關重要：連結器只有在「已經累積了懸而未決的符號」之後才會去函式庫裡抓東西。如果把函式庫寫在需要它的目標檔「前面」，例如 <code>gcc -static -o prog2c -L. -lvector main2.o</code>，連結器掃到 -lvector 時，U 裡根本還沒有 addvec 這個懸而未決符號（main2.o 還沒被處理），於是 libvector.a 的每個成員都被判定「解不了目前任何懸而未決符號」而被全部跳過；等到後面 main2.o 進來才產生 addvec 的懸而未決需求，但連結器不會回頭重新掃描前面掃過的函式庫，最終就會出現令很多初學者困惑的 <code>undefined reference to 'addvec'</code> 錯誤——函式庫明明存在、函式也明明有定義，純粹是命令列順序錯了。實務上的經驗法則：在命令列上，被依賴的函式庫要放在依賴它的目標檔「之後」。</p><p>edge case 延伸：如果多個函式庫互相循環依賴（函式庫 A 裡的某個函式呼叫函式庫 B 的符號，函式庫 B 又呼叫回函式庫 A），單趟掃描會不夠，這時可以在命令列上重複列出該函式庫，例如 <code>-lA -lB -lA</code>，讓連結器對 A 有第二次掃描機會；GNU ld 也支援用 <code>--start-group ... --end-group</code> 包住一組函式庫，讓連結器反覆掃描整組直到不再有新符號被解析為止，本質上是把 E/U/D 演算法跑到不動點（fixed point），而不是只跑單趟。</p><p>靜態連結的取捨：優點是產出單一、自給自足的執行檔，部署時不必擔心目標機器上有沒有裝對版本的共用函式庫（避免後面 7.10 節會教的 dynamic linking 常見的「版本不相容」問題），這也是為什麼 Go 預設靜態連結、Rust 常搭配 musl 做出單一執行檔、容器映像檔特別小的原因。缺點是同一個函式庫的程式碼會被複製進每一個用到它的執行檔裡，造成磁碟與記憶體的重複佔用（多個同時執行、各自靜態連結了 libc 的行程，沒辦法像動態連結那樣在實體記憶體裡共用同一份 libc 程式碼頁）；而且一旦函式庫本身有安全性修補（例如 glibc 出了 CVE），所有靜態連結了舊版函式庫的執行檔都必須重新編譯連結才能吃到修補，不能只是替換系統上的一份 .so 就讓所有程式同時受益——這正是後面章節會解釋動態連結為何在現代系統上成為預設選項的關鍵動機。</p><p>面試與實務關聯：理解這套 E/U/D 演算法可以直接解釋許多日常踩到的連結錯誤——為什麼 <code>gcc -lm main.c</code> 常常連不過但 <code>gcc main.c -lm</code> 就可以（數學函式庫要放最後）；為什麼在 CI/CD 裡重新排列 Makefile 的連結順序會無端讓 build 失敗；也是理解 <code>nm</code>、<code>ar -t</code>、<code>readelf -d</code> 這些工具在 debug「明明函式庫裡有這個 symbol，為什麼還是 undefined reference」問題時該怎麼下手的理論基礎。對系統工程師面試而言，連結器如何決定「拉入哪些 .o」也是展示你是否真的理解「編譯」跟「連結」是兩個獨立、各自有清楚輸入輸出與演算法的階段，而不是含糊地把 gcc 這整個指令當一個黑盒子。</p>",
+      "source_label": "CMU 15-213 課程範例 code/14-linking/Makefile · L41–L48（靜態函式庫建置與靜態連結指令）",
+      "source_url": "https://www.cs.cmu.edu/~18213/code/14-linking/Makefile",
+      "source_code": "# Static library linked at compile time\nprog2c: main2.o addvec.o multvec.o\n\t$(CC) $(CFLAGS) -c main2.c addvec.c multvec.c\n\tar rcs libvector.a addvec.o multvec.o\n\t$(CC) $(CFLAGS) -static -o prog2c main2.o -L. -lvector\n#       Alternative for above line\n#\t$(CC) $(CFLAGS) -static -o prog2c main2.o libvector.a\n\tobjdump -d prog2c > prog2c-exe.d",
+      "tip_html": "<p>7.1 的 compiler driver 跟 7.2 的 static linking 合起來才是「編譯→連結」故事的前半段。建議實際下載 sources 裡附的 CMU 範例檔案，跑 <code>ar t libvector.a</code> 看歸檔檔內部的成員清單，再用 <code>nm libvector.a</code> 比較 addvec.o 跟 multvec.o 各自定義了哪些符號，最後用 <code>nm prog2c | grep multvec</code> 親眼驗證「哪個成員真的被抽進最終執行檔」——如果完全找不到，就證實了 multvec.o 沒被拉進來。</p>"
+    }
+  ],
+  "linux": [
+    {
+      "topic": "Y2038 問題：32 位元 time_t 溢位與核心 *_time64 系統呼叫因應",
+      "explanation_html": "<p>核心概念：Unix 系統把「時間」表示成從 1970-01-01 00:00:00 UTC（Unix epoch）起算的秒數，型別慣稱 time_t。歷史上大多數 32 位元系統（包含早期的 Linux/x86-32、ARM32）把 time_t 實作成 32 位元的有號整數，這個選擇在 1970 年代一點都不奇怪——32 位元在當年已經是「夠用很久」的範圍。但有號 32 位元整數能表示的範圍終究是有限的，這正是著名「Y2038 問題」的根源。</p><div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#2c7357;\">Unix epoch（紀元時間）</b>　1970-01-01 00:00:00 UTC，幾乎所有 Unix/Linux 系統計算「現在幾點」都是從這個固定起點起算秒數。</div><p>運作原理逐步拆解——為什麼剛好是 2038 年：32 位元有號整數的最大值是 2^31-1 = 2,147,483,647。把這個數字當作從 epoch 起算的秒數換算回西元時間，剛好落在 2038 年 1 月 19 日 03:14:07 UTC（精確計算見下方數學推導）。超過這個時間點，若系統仍用 32 位元有號整數儲存 time_t 且繼續遞增，依照二補數的位元層語意，加 1 後最高位元（sign bit）會從 0 翻成 1，數值從 +2,147,483,647 直接變成 -2,147,483,648——不是「溢位後停住」，而是直接變成一個表示 1901 年 12 月 13 日的巨大負數，所有依賴「時間只會往前走」假設的程式邏輯都會在那一刻之後整個錯亂。</p><div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#2c7357;\">有號整數溢位（Signed Integer Overflow）</b>　C 標準裡有號整數溢位本身是未定義行為；但幾乎所有真實硬體在二補數編碼下，實際運算結果就是「回繞」成一個很大的負數，這跟我們先前在 CS:APP 整數編碼章節教過的 TMin/TMax 邊界行為是同一件事的兩種呈現方式。</div><p>具體例子：一段簡短的 C 邏輯就能直接體會這個回繞——<code>time_t t = 2147483647; t = t + 1;</code> 在 32 位元 time_t 的系統上編譯執行，t 的值會變成 -2147483648，如果再拿去餵給 localtime() 印成人類看得懂的日期，印出來的會是 1901 年 12 月前後，而不是任何人期待的「2038 年再晚一秒」。</p><p>Edge cases 與真實後果：這個問題不是「等到 2038 年才會發生」——任何今天就在計算「未來日期」的程式都可能提前踩到地雷，例如 30 年期房貸系統在 2008 年就已經會算出超過 2038 年的到期日而出錯；長壽命的嵌入式裝置（工控設備、衛星、車用電子、ATM）常常預先燒錄好系統且十幾二十年不更新，是 Y2038 最大的風險群。另一個常被誤會的 edge case：64 位元架構（x86-64、aarch64）原生 long 就是 64 位元，time_t 從一開始就是 64 位元寬，完全不受影響——Y2038 本質上是 ILP32 ABI（32 位元 x86、ARM32、MIPS32 等）特有的問題，不是「所有 Linux」的問題。</p><p>Linux 核心的因應機制：核心從大約 2018 年起（主要由 Arnd Bergmann 主導）系統性盤點所有跟時間有關的核心內部型別與使用者空間 ABI 結構，新增一組 y2038 安全的型別，核心是把舊的 32 位元 <code>__kernel_old_time_t</code> 換成 64 位元的 <code>__kernel_time64_t</code>，對應的新結構 <code>struct __kernel_timespec</code> 就用這個 64 位元型別存秒數。但既有 32 位元系統呼叫（像 clock_gettime、futex、timer_settime）的使用者空間 ABI 早就固定是 32 位元參數，核心不能說改就改——那會直接打破既有的 32 位元執行檔，違反 Linux 奉行的「never break userspace」鐵律。核心的解法因此是「新增而不是修改」：替每一個跟時間有關的 32 位元系統呼叫，另外新增一個功能相同、但參數改用 64 位元時間結構的 <code>*_time64</code> 版本（配上新的系統呼叫號碼），舊的 <code>*_time32</code> 系統呼叫原封不動繼續保留給還沒重新編譯的舊版 32 位元執行檔使用。</p><p>真實子系統呼叫點：可以在核心原始碼裡直接看到這個機制的具體實作——i386 的系統呼叫表 <code>arch/x86/entry/syscalls/syscall_32.tbl</code> 裡，403 號到 423 號左右一整串新增項目全部是 <code>_time64</code> 字尾的系統呼叫，包含 clock_gettime64、clock_settime64、timer_gettime64、timerfd_settime64、futex_time64 等，數量多達二十幾個，顯示這不是修一兩個函式就能解決的小修補，而是把整個「跟時間有關的 ABI 介面」全部複製一份 64 位元版本的大工程。使用者空間要真正吃到這個修正，還需要 C 函式庫配合：glibc 從 2.34 版起，32 位元平台上只要在編譯時定義 <code>_TIME_BITS=64</code> 巨集（並同時打開 <code>_FILE_OFFSET_BITS=64</code>）就能讓 time_t 變成 64 位元、底層自動改呼叫對應的 _time64 系統呼叫；musl libc 則更乾脆，1.2 版以後直接讓所有 32 位元平台的 time_t 預設就是 64 位元，沒有舊模式。</p><p>edge case 延伸——檔案系統層面的對應解法：檔案系統也各自有自己的時間戳欄位寬度問題，不是核心系統呼叫改掉就全部解決。舊版 ext2/ext3 原本也是 32 位元秒數時間戳；ext4 引入的「extra timestamp」欄位則很巧妙地把原本時間戳結構裡多出的欄位中、低 2 個位元拿來擴充秒數欄位成 34 位元寬，官方文件明確寫著「timestamps should not overflow until May 2446」——用極小的額外位元成本，就把 ext4 的時間戳問題往後延了四百多年，是「用最小代價解決長期 ABI 相容性問題」的漂亮範例，也呼應前面核心選擇「新增 syscall 而非修改」同樣是在 ABI 相容的硬約束下找出的聰明解法。</p><p>跟 jiffies 溢位的對照：值得對照的是核心另一個 32 位元計數器 jiffies（記錄開機以來 tick 數的相對時間計數器，HZ=100 時約 497 天就會溢位一次，這在 11/24 的 Timer 主題中教過）。jiffies 溢位是「安全」的，因為核心所有比較 jiffies 的程式碼都被要求統一使用 time_after()/time_before() 這類有號數減法技巧的比較巨集，天然就能正確處理回繞；但 time_t 代表的是「絕對時間」，使用者直接拿它顯示日期、跟其他系統的時間戳比對、寫進資料庫——回繞之後得到的是一個看起來完全合法但徹底錯誤的過去日期，沒辦法用「比較巨集」這種技巧挽救。這正是為什麼 jiffies 溢位在核心內部被視為已解決的小問題，而 time_t 溢位需要全核心、全生態系統一起動員才能真正解決的根本差異。</p><div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#2c7357;\">ABI 相容性／never break userspace</b>　Linux 核心社群長期奉行的原則：任何核心更新都不能讓現有、已經編譯好的使用者空間程式停止運作或改變行為，這也是本節「新增 _time64 系統呼叫而不修改舊呼叫」背後的根本動機。</div><p>面試與實務關聯：Y2038 問題是系統設計面試裡一個很好的「位元寬度決策」案例——當被要求設計一個時間戳欄位（資料庫 schema、分散式系統的事件時間、API 的時間格式）時，候選人若能主動提到「用 64 位元秒數或乾脆用 ISO-8601 字串／毫秒的 64 位元整數，避免重蹈 32 位元 time_t 覆轍」，會是一個加分訊號；同時理解「ABI 相容性」這個概念——核心社群為了不打破既有使用者空間程式，寧可用「新增一整組平行的系統呼叫」這種看起來笨重但絕對安全的方式，也不去動舊的介面——也是理解所有大型長壽命系統（作業系統核心、公開 API、資料庫 schema）演化方式的共通心法。</p>",
+      "derivation_html": "<p>為什麼剛好是 2038 年 1 月 19 日 03:14:07 UTC：2^31-1 = 2,147,483,647。把這個秒數除以每天的秒數 86,400：2,147,483,647 = 24,855 × 86,400 + 11,647（24,855 × 86,400 = 2,147,472,000，餘數 11,647 秒）。餘數 11,647 秒換算成時分秒：11,647 = 3×3600 + 14×60 + 7 = 10,800 + 840 + 7，正好是 3 時 14 分 7 秒。所以從 1970-01-01 00:00:00 UTC 起算的第 24,855 個完整日的 03:14:07，就是 32 位元有號 time_t 能表示的最後一刻——這段「秒數餘數」的算術可以逐步手算驗證，完全精確。至於「第 24,855 天」對應到西元哪一天，則要套用格里曆的閏年規則往前推算日曆，經核對換算結果正好是 2038 年 1 月 19 日，這一步屬於日曆換算而非單純算術，因此文中直接採用這個已被廣泛驗證的日期。</p>",
+      "source_label": "torvalds/linux · include/uapi/linux/time_types.h · L1–L29（y2038 安全的 __kernel_timespec 與舊版 __kernel_old_timeval 對照）",
+      "source_url": "https://github.com/torvalds/linux/blob/master/include/uapi/linux/time_types.h#L1-L29",
+      "source_code": "/* SPDX-License-Identifier: GPL-2.0 WITH Linux-syscall-note */\n#ifndef _UAPI_LINUX_TIME_TYPES_H\n#define _UAPI_LINUX_TIME_TYPES_H\n\n#include <linux/types.h>\n\nstruct __kernel_timespec {\n\t__kernel_time64_t       tv_sec;                 /* seconds */\n\tlong long               tv_nsec;                /* nanoseconds */\n};\n\nstruct __kernel_itimerspec {\n\tstruct __kernel_timespec it_interval;    /* timer period */\n\tstruct __kernel_timespec it_value;       /* timer expiration */\n};\n\n/*\n * legacy timeval structure, only embedded in structures that\n * traditionally used 'timeval' to pass time intervals (not absolute\n * times). Do not add new users. If user space fails to compile\n * here, this is probably because it is not y2038 safe and needs to\n * be changed to use another interface.\n */\n#ifndef __kernel_old_timeval\nstruct __kernel_old_timeval {\n\t__kernel_long_t tv_sec;\n\t__kernel_long_t tv_usec;\n};\n#endif",
+      "tip_html": "<p>可以自己 clone 一份 kernel 原始碼，執行 <code>grep -c \"_time64\" arch/x86/entry/syscalls/syscall_32.tbl</code> 數一數 i386 架構到底新增了幾個 _time64 系統呼叫，親自感受這個「ABI 平行擴充」工程的規模；也可以對照 macOS/BSD 很早就把 time_t 定為 64 位元、完全沒有這個問題，作為「及早用足夠寬的型別」最省事的反面教材。另外誠實說明：jserv 近年課程沒有針對 Y2038 單獨開過課或留下錄影，今天附的是官方課程進度表第 17 週引用的 Arnd Bergmann 投影片，以及 jserv Timer 筆記裡提到 jiffies 溢位時順帶連結到同一份投影片的背景段落，沒有找到更貼切的 jserv 專門影片或筆記，所以沒有另外附上。</p>"
+    }
+  ],
+  "sources": [
+    {
+      "label": "LeetCode 題目彙整與分類",
+      "url": "https://github.com/wisdompeak/LeetCode"
+    },
+    {
+      "label": "NeetCode：House Robber 解析",
+      "url": "https://neetcode.io/solutions/house-robber"
+    },
+    {
+      "label": "CMU 15-213 (Fall 2015) 第13講：Linking（連結）",
+      "url": "https://www.bilibili.com/video/av31289365?p=13"
+    },
+    {
+      "label": "owlfox CS:APP 中文筆記",
+      "url": "https://hackmd.io/@owlfox/csapptw/%2FQXOhm8FgRqmSbhGlK52Dlw"
+    },
+    {
+      "label": "CMU 15-213 課程範例程式碼：14-linking（static/shared library 範例）",
+      "url": "https://www.cs.cmu.edu/~18213/code/14-linking/"
+    },
+    {
+      "label": "CS:APP 筆記（章節架構參考）",
+      "url": "https://hackmd.io/@sysprog/CSAPP"
+    },
+    {
+      "label": "成大課程進度表 第17週：The End of Time, 19 years to go（Arnd Bergmann）",
+      "url": "https://events19.linuxfoundation.org/wp-content/uploads/2017/12/The-End-of-Time-19-Years-to-Go-Arnd-Bergmann-Linaro-Ltd.pdf"
+    },
+    {
+      "label": "jserv Linux 核心課程筆記：Timer 及其管理機制（jiffies 溢位背景對照）",
+      "url": "https://hackmd.io/@sysprog/linux-timer"
+    },
+    {
+      "label": "torvalds/linux：arch/x86/entry/syscalls/syscall_32.tbl（i386 新增的 *_time64 系統呼叫）",
+      "url": "https://github.com/torvalds/linux/blob/master/arch/x86/entry/syscalls/syscall_32.tbl#L412-L423"
+    },
+    {
+      "label": "Linux 核心文件：ext4 Inode Timestamps（extra time bits 延伸到 2446 年）",
+      "url": "https://docs.kernel.org/filesystems/ext4/inodes.html"
+    },
+    {
+      "label": "Wikipedia：Year 2038 problem",
+      "url": "https://en.wikipedia.org/wiki/Year_2038_problem"
+    },
+    {
+      "label": "成大資工系 Linux 課程進度表",
+      "url": "https://wiki.csie.ncku.edu.tw/linux/schedule"
+    }
+  ]
+}
