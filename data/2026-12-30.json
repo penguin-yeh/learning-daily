@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-30",
+  "is_review": false,
+  "theme": "三個領域今天都在示範「把一個在某套座標系下的相對／符號化位置，轉譯成另一套座標系下真正能用的絕對位置」——連結器用 §7.7 的 relocation 公式把符號引用換算成最終絕對位址、remoteproc 的資源表要把韌體裡宣告的 device address 轉譯成實際配置到的 physical address、Bucket Sort 則是把每個數值先減去最小值、除以桶寬，轉譯成桶陣列裡的索引位置。",
+  "algo": [
+    {
+      "topic": "桶排序與鴿籠原理 Bucket Sort／Pigeonhole Principle，Maximum Gap 的線性時間解法（全新分類）",
+      "explanation_html": "<p>今天的子題是<b>桶排序（Bucket Sort）與鴿籠原理（Pigeonhole Principle）</b>，核心題是 LeetCode 164《Maximum Gap》：給一個未排序整數陣列，求排序後相鄰元素差值的最大值，但要求 <b>O(n)</b> 時間、<b>O(n)</b> 空間——排序本身就要 O(n log n)，所以題目其實是在問「能不能繞過比較排序的下界」。</p><div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#2f5f9e;\">比較排序下界 Ω(n log n)</b>　任何只靠「比較兩個元素大小」來排序的演算法，最壞情況都至少要做 Ω(n log n) 次比較（決策樹有 n! 種排列結果，樹高至少 log₂(n!) ≈ n log n）。桶排序能繞過這個下界，是因為它<b>完全不比較元素</b>，而是用數值本身當位址直接分類，這招只有在數值有界、分布可預期時才划算，不是排序下界被打破，而是問題根本沒有用到「比較」這個操作。</div><p>Maximum Gap 的桶排序解法分三步：(1) 找出陣列的 <code>min</code>、<code>max</code>；(2) 把值域 <code>[min, max]</code> 切成 <code>n-1</code> 個等寬的桶，桶寬<code>w = ceil((max-min)/(n-1))</code>，每個數字 <code>x</code> 丟進第<code>floor((x-min)/w)</code> 號桶，每個桶只需要記錄桶內的最小值與最大值，不必存整個子陣列；(3) 依桶的順序掃過去，答案就是「某桶的最小值」減去「前一個非空桶的最大值」中的最大者——<b>真正的最大間距一定發生在兩個桶之間，而不是同一個桶內部</b>，下面的數學推導會證明這件事。</p><p>具體走一遍：陣列 <code>[3, 6, 9, 1]</code>，<code>min=1</code>、<code>max=9</code>、<code>n=4</code>，桶寬 <code>w = ceil((9-1)/3) = ceil(8/3) = 3</code>，共需要<code>floor((9-1)/3)+1 = 3</code> 個桶：桶0 放 <code>[1,3]</code>→(min=1,max=3)、桶1 放 <code>[4,6]</code>→(min=6,max=6)、桶2 放 <code>[7,9]</code>→(min=9,max=9)。跨桶間距分別是 <code>6-3=3</code>、<code>9-6=3</code>，答案是 <code>3</code>；整個過程只掃了陣列兩遍（分桶一遍、掃桶一遍），完全沒有排序。</p><p>Edge case 要注意：陣列長度小於 2 直接回傳 0；<code>max==min</code>（所有元素相同）時桶寬公式分母為 0，要特判直接回傳 0；元素有重複值時同一個桶可能塞進很多個數字，但因為桶內只需要min/max，不受影響；桶的數量要開 <code>n</code> 個（而不是精確的 <code>n-1</code>）留一點餘裕，避免 <code>x==max</code> 時因為浮點或整數捨入落到超界的桶號。</p><p>暴力解法是先排序再掃一次相鄰差，時間 O(n log n)、空間視排序演算法而定（原地排序可以做到 O(1) 額外空間，但犧牲了時間）；暴力的暴力（兩兩比較找最大差）是 O(n²)。桶排序版本用O(n) 額外空間換到 O(n) 時間，是標準的「空間換時間」取捨——而且因為題目只問「最大間距」這個聚合統計量，不需要完整排序結果，才有機會比排序更快。</p><div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#2f5f9e;\">鴿籠原理 Pigeonhole Principle</b>　n 個相異數字平均分布在值域 <code>[min, max]</code> 上，相鄰 n-1 個間距的總和恰好等於<code>max-min</code>，所以「平均間距」是 <code>(max-min)/(n-1)</code>。既然平均間距等於桶寬，<b>最大間距一定大於等於平均間距</b>，也就是大於等於桶寬——這代表任何一個寬度等於桶寬的桶，內部絕對塞不下「最大間距」這麼大的空隙，最大間距必然發生在兩個桶的邊界之間。這正是下方數學推導要嚴謹證明的部分。</div><p>第一個變形模式：<b>用「頻率」當桶索引</b>。LeetCode 347《Top K Frequent Elements》一般解法是雜湊計數＋最小堆，時間 O(n log k)；但如果把「出現次數」當成桶的索引（次數最多是 n，所以開 n+1 個桶，桶 i 裝「出現次數恰好是 i 次」的所有數字），從桶 n 往桶 0 掃，湊滿 k 個就停，時間直接降到 O(n)、空間 O(n)——這是桶排序「把值域換成任何有界的離散量」最常見的面試延伸，跟原本的數值桶排序是同一招換了個軸。</p><p>第二個變形模式：<b>把整個排序問題都換成桶排序</b>。LeetCode 451《Sort Characters By Frequency》與 1636《Sort Array by Increasing Frequency》都是先計數、再依頻率分桶，桶內（同頻率）再依原本的鍵排序或维持插入序；因為字元集合或數值範圍通常遠小於 n，整體時間是O(n + k)（k 是不同鍵的數量），比一般排序的 O(n log n) 更快。1636 特別要注意「頻率相同時要依數值由大到小」這種 tie-breaking 規則，練習桶排序時如何在桶內決定次序，而不是只會分桶。</p><p>面試官常見追問：「如果數字是浮點數，min/max 跟桶寬的推導還成立嗎？」——成立，但要注意浮點誤差可能讓桶號算錯，實務上常用 <code>long double</code> 或先乘一個尺度換成整數再分桶。「可以用基數排序（Radix Sort）達到一樣效果嗎？」——可以，對 32 位元整數用十進位基數排序大約跑 10 輪，一樣是 O(n)，是桶排序以外的另一條線性路。「如果不能用 O(n) 額外空間呢？」——那就只能退回排序後掃一次的 O(n log n)，這題的 follow-up 本身就是在測你知不知道「用結構換複雜度」這個取捨什麼時候划算。</p>",
+      "derivation_html": "<p>要證明「最大間距一定發生在兩個桶之間」，先證明一個更強的結論：<b>最大間距 ≥ 桶寬 w</b>。</p><p>設排序後的 n 個數為 <code>a₀ ≤ a₁ ≤ … ≤ aₙ₋₁</code>，相鄰 n-1 個間距<code>gᵢ = a_{i+1} - aᵢ</code> 的總和是一個telescoping sum：</p><pre>g₀ + g₁ + … + g_{n-2} = (a₁-a₀) + (a₂-a₁) + … + (aₙ₋₁-aₙ₋₂) = aₙ₋₁ - a₀ = max - min</pre><p>n-1 個非負數的總和是 <code>max-min</code>，所以其中「最大的那一個」至少是平均值：<code>max_gap ≥ (max-min)/(n-1)</code>。因為間距是整數，取上界得<code>max_gap ≥ ceil((max-min)/(n-1)) = w</code>（我們選的桶寬）。</p><p>現在用反證法說明「桶內不可能發生最大間距」：假設某個桶內有兩個相鄰（排序後）的數<code>x &lt; y</code> 同屬一桶，桶寬是 w，表示它們到桶左端點的距離都小於 w，所以 <code>y - x &lt; w</code>——但我們已經證明真正的最大間距 ≥ w，矛盾。因此最大間距不可能發生在桶的內部，只可能發生在「前一個非空桶的最大值」與「下一個非空桶的最小值」之間，這就是為什麼演算法只需要記錄每個桶的 min/max，完全不需要桶內排序。</p>",
+      "problems": [
+        {
+          "id": "164",
+          "title": "Maximum Gap",
+          "url": "https://leetcode.com/problems/maximum-gap/",
+          "note": "桶排序＋鴿籠原理的線性時間解法，時間 O(n) 空間 O(n)，本類別核心題"
+        },
+        {
+          "id": "347",
+          "title": "Top K Frequent Elements",
+          "url": "https://leetcode.com/problems/top-k-frequent-elements/",
+          "note": "用出現次數當桶索引的桶排序變形，比最小堆解法的 O(n log k) 再省到 O(n)"
+        },
+        {
+          "id": "451",
+          "title": "Sort Characters By Frequency",
+          "url": "https://leetcode.com/problems/sort-characters-by-frequency/",
+          "note": "依字元出現頻率分桶，字元集合小時整體 O(n+k) 比一般排序快"
+        },
+        {
+          "id": "1636",
+          "title": "Sort Array by Increasing Frequency",
+          "url": "https://leetcode.com/problems/sort-array-by-increasing-frequency/",
+          "note": "頻率桶排序的簡化版，練習桶內依數值大小做 tie-breaking"
+        }
+      ],
+      "tip_html": "<p>桶排序能不能用，關鍵永遠是先問自己：「這個問題的值域或某個可觀察的統計量，是不是有界、而且可以直接換算成陣列索引？」只要答案是肯定的，往往就能把 O(n log n) 的下界繞過去——這也是為什麼它在面試裡常常是「聽到 O(n log n) 排序卡住」之後的標準追問方向。</p>"
+    }
+  ],
+  "csapp": [
+    {
+      "chapter": "Ch.7",
+      "section": "7.7 Relocation（含 7.7.1 Relocation Entries、7.7.2 Relocating Symbol References）",
+      "explanation_html": "<p>接續昨天 §7.6《Symbol Resolution》，連結器已經替每個符號參照找到唯一的定義，但目的檔裡每一條指令、每一個資料存取，用的位址都還只是「在自己這份 .o 檔裡相對於某個 section 開頭的偏移量」。今天這一節 <b>§7.7 Relocation</b>（含 7.7.1 Relocation Entries、7.7.2 Relocating Symbol References）要處理的就是：怎麼把這些暫時性的相對位置，換算成最終可執行檔裡真正會被載入、會被 CPU 取指執行的絕對位址。</p><p>Relocation 分兩個步驟。第一步是<b>重新配置 section 與符號定義</b>：連結器把所有輸入目的檔裡同類型的 section 合併——所有 <code>.text</code> 接成一個、所有 <code>.data</code> 接成一個——並且替合併後的每個 section、以及 section 裡的每個符號，指定一個最終的執行期記憶體位址。第二步是<b>重新配置 section 內的符號參照</b>：逐一修改每一條指令與資料裡「指向某個符號」的欄位，讓它們改成指向第一步算出來的最終位址——這一步要靠彙編器在產生 .o 檔時順便留下的 <b>relocation entry（重定位項目）</b>來導航。</p><div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#b0561a;\">重定位項目 Relocation Entry</b>　彙編器遇到一個「現在還不知道最終位址」的符號參照（可能是外部符號，也可能是同檔案裡之後才會被配置位址的符號）時，不會留白，而是在該 section 對應的 <code>.rel.text</code>／<code>.rel.data</code> 裡記一筆項目，記下「這個欄位在哪裡（offset）」「對應哪個符號」「用哪一種重定位類型」「有沒有額外的常數偏移量（addend）」，之後連結器就靠這份清單逐一回去把欄位填上正確的值。</div><p>用投影片裡真實的範例最清楚：<code>main.c</code> 呼叫 <code>sum()</code> 並存取全域陣列 <code>array</code>，編譯後的 <code>main.o</code> 經 <code>objdump -r -d</code> 反組譯，會看到兩筆重定位項目：一筆在偏移 <code>0xa</code>，型別是 <code>R_X86_64_32</code>，指向符號 <code>array</code>（對應 <code>mov $0x0,%edi</code> 這個「先填 0 佔位」的絕對定址）；另一筆在偏移 <code>0xf</code>，型別是 <code>R_X86_64_PC32</code>，指向 <code>sum-0x4</code>（對應 <code>callq</code> 指令裡「先填 0 佔位」的相對位移）。這兩筆就是連結器接下來要依公式計算、回填的對象。</p><p>CS:APP 給出的回填公式分兩種。絕對定址型（如 <code>R_X86_64_32</code>）直接寫入「符號的最終位址 + addend」；PC-relative 型（如 <code>R_X86_64_PC32</code>，x86-64 的<code>call</code>／跳轉指令都是這種定址）則要先算出「這個欄位本身被放到哪個最終位址」（<code>refaddr = ADDR(s) + offset</code>），再用「符號的最終位址 + addend − refaddr」算出要填入的相對位移——這樣不管 <code>main</code> 跟 <code>sum</code> 最後被連結器擺到哪裡，CPU 執行到 <code>call</code> 指令時，用「目前的 PC ＋ 這個位移」算出來的永遠是 <code>sum</code> 真正的位址，完全不受連結時位址搬動影響。下方數學推導會把這兩筆項目的最終回填值實際算一遍。</p><p>連結完成後再用 <code>objdump -dx</code> 看最終執行檔 <code>prog</code>，可以看到同一個 <code>call</code> 指令已經被改寫成 <code>callq 4004e8 &lt;sum&gt;</code>，<code>mov</code> 指令也被改寫成 <code>mov $0x601018,%edi</code>（直接填入 <code>array</code> 的最終絕對位址）——這兩行「填完之後」的真實輸出，正是重定位公式運算完的結果，跟上一段推導出的數字完全對得上。</p><p>Edge case 與延伸：<code>R_X86_64_PC32</code> 這種相對位移只有 32 位元，涵蓋範圍約±2GB，這是為什麼早期 x86-64 大型程式偶爾會在連結巨大可執行檔時遇到「relocation truncated to fit」錯誤，必須改用 <code>-mcmodel=large</code> 或切成共享函式庫；而「所有位址在連結時就一次填死」正是靜態連結執行檔的本質——這也是為什麼之後 §7.10~§7.12 要介紹動態連結與<b>位置獨立程式碼（PIC）</b>：與其每次載入都重新 relocate <code>.text</code>（成本高、也讓多個行程無法共享同一份唯讀程式碼），PIC 讓 <code>.text</code> 本身完全不需要修改，只需要在載入時更新一張獨立的位址表（GOT），這張表要到 §7.12 才會細講，但它解決的正是今天這一節揭露出來的問題。</p><div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#b0561a;\">ASLR（Address Space Layout Randomization）</b>　現代作業系統會在每次執行時隨機化可執行檔與共享函式庫的載入位址，用來增加攻擊者猜位址的難度。這跟今天的 relocation 看似衝突——位址都隨機了，怎麼事先 relocate？答案是：搭配 PIC／PIE（Position-Independent Executable），把「填死絕對位址」這件事盡量延後到載入時才做、而且只需要改很少的資料（如 GOT），而不是整份 <code>.text</code> 都要重寫，這樣才能兼顧隨機化與效能。</div><p>面試官常見追問：「為什麼同一個程式裡，有的參照用 <code>R_X86_64_32</code>、有的用 <code>R_X86_64_PC32</code>？」——取決於該指令本身的定址模式是絕對還是PC-relative，編譯器／彙編器產生指令時就決定了，不是連結器能選的。「ASLR 跟這裡的relocation 有什麼關係？」——如上方小框所述。「為什麼現代編譯器預設把執行檔也編譯成PIE？」——因為沒有 PIE，ASLR 只能隨機化函式庫與堆疊／堆積，主執行檔本身的位址還是固定的，攻擊面明顯比較大；這也直接連到今天在原始碼區塊看到的「absolute vs PC-relative」兩種填法，哪一種更適合被隨機化，答案已經很清楚。</p>",
+      "derivation_html": "<p>用投影片裡 <code>main.o</code> 的真實重定位項目，把 <code>R_X86_64_PC32 sum-0x4</code> 這一筆的回填值實際算一遍。CS:APP 給的公式是：</p><pre>refaddr = ADDR(s) + r.offset\nrefval  = ADDR(r.symbol) + r.addend - refaddr</pre><p>連結完成後，<code>main</code> 所在的 <code>.text</code> 最終位址 <code>ADDR(.text) = 0x4004d0</code>，重定位項目的 <code>r.offset = 0xf</code>，所以：</p><pre>refaddr = 0x4004d0 + 0xf = 0x4004df</pre><p><code>sum</code> 這個符號最終被配置到 <code>ADDR(sum) = 0x4004e8</code>，重定位項目的 addend 是 <code>-0x4</code>（對應符號名稱寫成 <code>sum-0x4</code>），代入：</p><pre>refval = 0x4004e8 + (-0x4) - 0x4004df = 0x5</pre><p>投影片上真實的反組譯結果，<code>call</code> 指令之後緊接的 PC 值是 <code>0x4004e3</code>（也就是 <code>refaddr + 4</code>，因為要修改的 4 位元組欄位本身也佔用掉這段距離），而投影片的註解直接寫著 <code>0x4004e8 = 0x4004e3 + 0x5</code>，跟算出來的 <code>refval = 5</code> 完全吻合。這就是為什麼 CPU 執行到這條指令時，不管程式被連結到記憶體的哪個位置，用「目前 PC ＋ 這個已經回填好的位移 5」永遠能正確跳到 <code>sum</code> 的入口。</p>",
+      "source_label": "CMU 15-213 (Fall 2015) 第13講 Linking 投影片 p.21-23 · objdump -r -d main.o／objdump -dx prog",
+      "source_url": "https://www.cs.cmu.edu/afs/cs/academic/class/15213-f15/www/lectures/13-linking.pdf",
+      "source_code": "main.c:\nint array[2] = {1, 2};\n\nint main()\n{\n    int val = sum(array, 2);\n    return val;\n}\n\n$ objdump -r -d main.o\n0000000000000000 <main>:\n   0:\t48 83 ec 08          \tsub    $0x8,%rsp\n   4:\tbe 02 00 00 00       \tmov    $0x2,%esi\n   9:\tbf 00 00 00 00       \tmov    $0x0,%edi          # %edi = &array\n                        a: R_X86_64_32\tarray             # Relocation entry!\n   e:\te8 00 00 00 00       \tcallq  13 <main+0x13>     # sum()\n                        f: R_X86_64_PC32\tsum-0x4       # Relocation entry!\n  13:\t48 83 c4 08          \tadd    $0x8,%rsp\n  17:\tc3                   \tretq\n\n$ objdump -dx prog   (relocated .text section)\n00000000004004d0 <main>:\n  4004d0:\t48 83 ec 08          \tsub    $0x8,%rsp\n  4004d4:\tbe 02 00 00 00       \tmov    $0x2,%esi\n  4004d9:\tbf 18 10 60 00       \tmov    $0x601018,%edi  # %edi = &array\n  4004de:\te8 05 00 00 00       \tcallq  4004e8 <sum>    # sum()\n  4004e3:\t48 83 c4 08          \tadd    $0x8,%rsp\n  4004e7:\tc3                   \tretq\n  # Using PC-relative addressing for sum(): 0x4004e8 = 0x4004e3 + 0x5",
+      "tip_html": "<p>這份投影片跟 12/24~12/29 教 §7.1~§7.6 用的是同一份 CMU 15-213 (Fall 2015) 第13講《Linking》投影片——整個第7章在這門課裡是同一講，relocation 正是接在 symbol resolution 之後的下一個段落，投影片 p.21《Relocation Entries》與 p.22-23《Relocated .text》剛好完整對應今天這一節。</p>"
+    }
+  ],
+  "linux": [
+    {
+      "topic": "Linux 與 Zephyr 在同一顆 SoC 上溝通：AMP、remoteproc 與 rpmsg（接續 12/29 的 Full Task Isolation，第17週）",
+      "explanation_html": "<p>接續 12/29 教完的「即時 Linux 的 CPU 完全隔離」，依照成大課程進度表第17週的順序，今天的主題是<b>「Linux 和 Zephyr 在同一顆 SoC 上溝通」</b>——這是異質多核嵌入式 SoC（如 NXP i.MX8M、ST STM32MP1）常見的<b>非對稱多處理（AMP, Asymmetric MultiProcessing）</b>設計：晶片上同時有一顆跑 Linux 的大核（Cortex-A，負責 UI／網路／檔案系統這類複雜但不要求硬即時的工作）跟一顆跑 Zephyr RTOS 的小核（Cortex-M/R，負責馬達控制、感測器取樣這類真正要求微秒級即時反應的工作），而不是硬逼一顆 OS 同時兼顧兩種互相衝突的需求。</p><div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#2c7357;\">AMP（Asymmetric MultiProcessing）</b>　跟一般多核 SMP（Symmetric MultiProcessing，所有核心跑同一個核心映像、共享同一份排程器決策）不同，AMP 是每顆核心各自獨立開機、各自跑完全不同的作業系統映像，核心之間沒有 cache coherency 保證、沒有共用的排程器，唯一的溝通管道是一塊雙方都看得到的共享記憶體，加上一條用來互相喚醒對方的中斷線。</div><p>讓這件事在 Linux 這一側能運作的核心機制叫 <b>remoteproc（Remote Processor Framework）</b>，它讓 Linux 能夠控制（開機、載入韌體、關機）另一顆處理器核心，並把硬體差異隱藏起來，讓平台相關的驅動只需要提供少數幾個底層 handler。remoteproc 目前支援載入 ELF32／ELF64格式的韌體（也就是那顆 Cortex-M 核心要跑的 Zephyr 映像），依照映像裡指定的 device address 把各個 segment 載入到對應的記憶體位置。</p><p>但 remoteproc 開機前還需要先知道「這顆遠端核心需要哪些資源」——這份清單放在韌體 ELF 檔案裡一個特殊的 <b>resource table（資源表）</b> section 中，裡面列出<code>carveout</code>（要求配置一塊實體連續記憶體）、<code>devmem</code>（要求把某塊記憶體對映裝置的位址空間用 IOMMU 映射進來）、<code>trace</code>（宣告一塊除錯用的 log buffer，Linux 之後可以透過 debugfs 讀出來）、以及<code>vdev</code>（宣告一個 virtio 裝置）。remoteproc 讀到這張表之後才會真正幫遠端核心把資源準備好，再讓它開機執行。</p><p>真正用來傳訊息的關鍵是 <code>RSC_VDEV</code> 這個資源型別：它本身就是一個virtio 裝置的 header（<code>struct fw_rsc_vdev</code>），裡面帶著 feature flags，後面跟著一個或多個 <code>struct fw_rsc_vdev_vring</code>（下方原始碼區塊是這兩個 struct 在核心原始碼裡的真實定義）——每個 vring 描述一條虛擬佇列：它要放在哪個 device address、對齊方式、buffer 數量（必須是 2 的冪次）、以及一個用來「通知」對方的 notify id。這張表本質上就是 Linux 跟 Zephyr 雙方（各自獨立編譯、各自不知道對方記憶體配置細節）事先講好的一份「共享記憶體佈局合約」。</p><p>vring 架好之後，上層的 <b>rpmsg（Remote Processor Messaging）</b> 才是真正拿來送訊息的 bus：它是一個建立在 virtio 之上的訊息匯流排，每個 rpmsg 裝置代表一條跟某個遠端處理器的通訊「channel」，channel 有本地（source）跟遠端（destination）位址，一個 endpoint 把收訊 callback 綁定到某個本地位址，rpmsg core 再依目的位址把收到的訊息分派給正確的驅動——概念上很像 socket 的 port，只是這次兩端是完全獨立、彼此不信任記憶體內容的兩個核心，唯一共享的只有那塊 DRAM 跟一條中斷線。</p><div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#2c7357;\">Virtqueue／virtio</b>　virtio 原本是虛擬機裡 guest 與 hypervisor 之間高效交換資料的標準介面：雙方共用一塊記憶體當環狀緩衝區（vring），一邊把資料描述子放進去、彈一下門鈴（kick／中斷）通知對方，對方處理完再把緩衝區交還。remoteproc／rpmsg 把這套本來設計給虛擬化用的協定原封不動搬來用在「同一顆晶片上兩顆真實核心」之間，因為需求的本質完全一樣：兩個互相不信任、沒有共享狀態的執行環境，要用最少的同步成本交換資料。</div><p>實際傳輸時，寫入 vring 的一方會透過硬體的「門鈴」中斷喚醒另一方——不同 SoC用的硬體機制不同，像 i.MX 系列用的是 MU（Messaging Unit），STM32MP1 用的是IPCC（Inter-Processor Communication Controller）；被喚醒的一方掃描 virtio的 used ring，找出新放進來的 buffer 並處理。這跟本 routine 之前教過的 NAPI（中斷＋輪詢混合的封包接收機制）是同一種設計哲學的不同應用：共享記憶體環狀緩衝區＋廉價的中斷通知，取代「每筆資料都要一次完整的同步切換」。</p><p>對使用者而言，這一整套機制讓「跟另一顆核心上的程式溝通」變得跟操作一般裝置檔案一樣簡單：Linux 端的 remoteproc 驅動讀到韌體裡的 resource table 後，會依表配置 carveout、註冊一條 <code>rpmsg_virtio</code> bus，使用者空間甚至能直接透過 <code>/dev/ttyRPMSG0</code> 這類 rpmsg char device 或自訂的rpmsg 驅動，對那顆跑 Zephyr（配合 OpenAMP／rpmsg-lite 函式庫）的核心做<code>read()</code>／<code>write()</code>，完全不用自己寫跨核心同步的程式碼。</p><p>實務上的陷阱與 edge case：Linux 這一側的 device-tree overlay（宣告共享記憶體區段）跟 Zephyr 那一側自己 linker script 切出來的記憶體區段，<b>位址與大小必須逐位元組一致</b>，只要有一邊算錯，雙方對同一塊記憶體的解讀就會對不上，輕則訊息亂碼、重則直接覆寫對方的程式碼區段；remoteproc 也提供 crash 偵測與（選擇性的）自動復原機制，讓 Zephyr 那顆核心單獨當掉時不需要整顆 SoC 重開機，這對一顆核心同時服務重要控制迴路的系統來說是關鍵的容錯設計。</p>",
+      "source_label": "torvalds/linux · include/linux/rsc_table.h#L206-L277（fw_rsc_vdev_vring／fw_rsc_vdev 資源表結構）",
+      "source_url": "https://github.com/torvalds/linux/blob/master/include/linux/rsc_table.h#L206-L277",
+      "source_code": "/**\n * struct fw_rsc_vdev_vring - vring descriptor entry\n * @da: device address\n * @align: the alignment between the consumer and producer parts of the vring\n * @num: num of buffers supported by this vring (must be power of two)\n * @notifyid: a unique rproc-wide notify index for this vring. This notify\n * index is used when kicking a remote processor, to let it know that this\n * vring is triggered.\n * @pa: physical address\n */\nstruct fw_rsc_vdev_vring {\n\tu32 da;\n\tu32 align;\n\tu32 num;\n\tu32 notifyid;\n\tu32 pa;\n} __packed;\n\n/**\n * struct fw_rsc_vdev - virtio device header\n * @id: virtio device id (as in virtio_ids.h)\n * @notifyid: a unique rproc-wide notify index for this vdev.\n * @dfeatures: specifies the virtio device features supported by the firmware\n * @gfeatures: a place holder used by the host to write back the\n * negotiated features that are supported by both sides.\n * @config_len: the size of the virtio config space of this vdev.\n * @status: a place holder where the host will indicate its virtio progress.\n * @num_of_vrings: indicates how many vrings are described in this vdev header\n * @reserved: reserved (must be zero)\n * @vring: an array of @num_of_vrings entries of 'struct fw_rsc_vdev_vring'.\n */\nstruct fw_rsc_vdev {\n\tu32 id;\n\tu32 notifyid;\n\tu32 dfeatures;\n\tu32 gfeatures;\n\tu32 config_len;\n\tu8 status;\n\tu8 num_of_vrings;\n\tu8 reserved[2];\n\tstruct fw_rsc_vdev_vring vring[];\n} __packed;",
+      "tip_html": "<p>今天這個主題誠實補記一點：在 jserv 的 hackmd.io/@sysprog 筆記集與其公開影片清單中，沒有找到專門針對「Linux 和 Zephyr 同一顆 SoC 溝通」這個子題的獨立筆記或錄影，所以今天改以成大課程進度表本身連結的 Diego Sueiro（Sepura／Embarcados）在 Embedded Linux Conference 的演講投影片為主要補充教材，並搭配 kernel.org 官方的 remoteproc／rpmsg 文件與真實核心原始碼核對過內容，沒有編造不存在的連結。</p>"
+    }
+  ],
+  "sources": [
+    {
+      "label": "LeetCode 題目彙整與分類",
+      "url": "https://github.com/wisdompeak/LeetCode"
+    },
+    {
+      "label": "CS:APP 筆記（章節架構參考）",
+      "url": "https://hackmd.io/@sysprog/CSAPP"
+    },
+    {
+      "label": "owlfox CS:APP 中文筆記",
+      "url": "https://hackmd.io/@owlfox/csapptw/%2FQXOhm8FgRqmSbhGlK52Dlw"
+    },
+    {
+      "label": "CMU 15-213 (Fall 2015) 第13講：Linking 官方投影片 PDF（涵蓋 §7.7 Relocation）",
+      "url": "https://www.cs.cmu.edu/afs/cs/academic/class/15213-f15/www/lectures/13-linking.pdf"
+    },
+    {
+      "label": "CMU 15-213 (Fall 2015) 第13講：Linking（B站鏡像，與 12/24-12/29 同一講）",
+      "url": "https://www.bilibili.com/video/av12977597/?p=18"
+    },
+    {
+      "label": "CMU 15-213 Fall 2015 課程進度表",
+      "url": "https://www.cs.cmu.edu/afs/cs/academic/class/15213-f15/www/schedule.html"
+    },
+    {
+      "label": "成大資工系 Linux 課程進度表（第17週）",
+      "url": "https://wiki.csie.ncku.edu.tw/linux/schedule"
+    },
+    {
+      "label": "Linux and Zephyr “Talking” to Each Other in the Same SoC（Diego Sueiro, ELC）",
+      "url": "https://events19.linuxfoundation.org/wp-content/uploads/2017/12/Linux-and-Zephyr-%E2%80%9CTalking%E2%80%9D-to-Each-Other-in-the-Same-SoC-Diego-Sueiro-Sepura-Embarcados.pdf"
+    },
+    {
+      "label": "kernel.org · Remote Processor Framework（remoteproc）文件",
+      "url": "https://docs.kernel.org/staging/remoteproc.html"
+    },
+    {
+      "label": "kernel.org · Remote Processor Messaging（rpmsg）Framework 文件",
+      "url": "https://docs.kernel.org/staging/rpmsg.html"
+    },
+    {
+      "label": "torvalds/linux · include/linux/rsc_table.h",
+      "url": "https://github.com/torvalds/linux/blob/master/include/linux/rsc_table.h"
+    },
+    {
+      "label": "Collabora：Asymmetric multi-processing with Linux and Zephyr on STM32MP1",
+      "url": "https://www.collabora.com/news-and-blog/blog/2021/03/03/asymmetric-multi-processing-with-linux-and-zephyr-on-stm32mp1/"
+    }
+  ]
+}
