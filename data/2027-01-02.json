@@ -1,0 +1,108 @@
+{
+  "date": "2027-01-02",
+  "is_review": false,
+  "theme": "三個領域今天都在示範「多方想要安全共享同一份資源時，靠的是一套事先講好的規則去合併或排序存取，而不是各自為政」（區間合併先排序、再把重疊的範圍黏成一塊；共享函式庫讓所有行程映射同一份實體記憶體、只是延後到載入或執行期才各自完成重定位；Memory Barrier 則是讓多顆 CPU／裝置對同一份共享記憶體的存取順序，在真正需要時才強制同步）。",
+  "algo": [
+    {
+      "topic": "區間合併與掃描線 Merge Intervals／Sweep Line，排序後合併重疊區間、事件計數與雙指標交集三種變形，全新分類",
+      "explanation_html": "<p>今天的子主題是<b>區間合併與掃描線（Merge Intervals／Sweep Line）</b>，它處理的是一整類看似不同、骨子裡其實同一招的題目：手上有一堆區間 <code>[start, end]</code>，要回答「哪些重疊要合併成一個」「某個時刻同時存在幾個」或「兩組已排序的區間各自重疊的部分是什麼」。這類題目的共通關鍵不是想出什麼複雜的資料結構，而是先做對一件事：<b>挑一個共同的排序鍵，把無序的區間排成有序的序列</b>，一旦排好序，幾乎所有後續操作都能退化成一次線性掃描就解決，這也是它被放進這次全新分類、而不是去年 11/14 教過的「加權區間排程」那條 DP 路線的原因——加權區間排程是在一堆互斥區間裡選出價值最大的子集合，本質是最佳化問題；今天這組題目單純是「把重疊的東西講清楚」，本質是排序＋線性掃描的模擬問題。</p><p>以最經典的 <b>Merge Intervals</b> 為例，運作原理可以逐步拆解成三步：第一步，把所有區間依照 <code>start</code> 由小到大排序，排序之後，只要發現後面出現一個區間的 <code>start</code> 小於等於目前正在累積的結果區間的 <code>end</code>，就代表兩者重疊，必須合併。第二步，用一個結果陣列（或直接原地修改），每次看目前要處理的新區間 <code>cur</code> 與結果陣列最後一個區間 <code>last</code>：如果 <code>cur.start &le; last.end</code>，就把 <code>last.end</code> 更新成 <code>max(last.end, cur.end)</code>（直接延伸，不需要新增節點）；否則代表兩者之間有空隙，<code>cur</code> 自己要變成結果陣列的新成員。第三步，掃完一輪之後，結果陣列就是答案，而且保證仍然是依 <code>start</code> 排序、彼此互不重疊的最簡形式。整個過程只走訪一次，是名符其實的單次線性掃描。</p><p>用一組具體數字走一遍：輸入 <code>[[1,3],[2,6],[8,10],[15,18]]</code>。排序後順序不變（本來就照 start 排好）。從 <code>[1,3]</code> 出發放進結果；看到 <code>[2,6]</code>，因為 <code>2 &le; 3</code>，重疊，合併成 <code>[1,6]</code>；看到 <code>[8,10]</code>，因為 <code>8 &gt; 6</code>，不重疊，獨立成一段；看到 <code>[15,18]</code>，<code>15 &gt; 10</code>，同樣獨立。最終答案 <code>[[1,6],[8,10],[15,18]]</code>。整個過程沒有用到任何額外的樹狀結構，純粹是「排序＋一次掃描比大小」。</p><p>edge case 要特別小心三種情況：第一，<b>相鄰但不重疊的邊界</b>，例如 <code>[1,2]</code> 和 <code>[2,3]</code>，到底算不算重疊、要不要合併成 <code>[1,3]</code>，完全取決於題目對區間的定義是「閉區間」還是「開區間」——LeetCode 56 的官方定義是閉區間，<code>end</code> 相等於下一個 <code>start</code> 時視為重疊，必須合併，這是最容易因為想當然爾而寫錯的地方。第二，<b>完全包含</b>的情況，例如 <code>[1,10]</code> 後面接 <code>[2,3]</code>，這時候絕對不能只比較 <code>end</code> 的新舊，一定要取 <code>max(last.end, cur.end)</code>，否則大區間會被錯誤地縮小。第三，<b>輸入本身未排序</b>，如果忘記先排序就直接掃描，整個演算法的正確性假設（後面出現的區間 start 只會越來越大）就不成立，這也是這類題目最常見的 bug 來源：邏輯本身沒寫錯，但忘了排序前置步驟。</p><div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#2f5f9e;\">掃描線 Sweep Line</b>　把每個區間拆成「開始」與「結束」兩個事件，依時間座標排序後由左到右掃過去，邊掃邊用一個計數器或指標維護「目前狀態」，常見於統計同時重疊數量、區間交集等問題，和「先排序、合併重疊區間」是同一個排序前處理技巧的兩種不同應用方式。</div><p>暴力解法長什麼樣子？最直覺的寫法是兩兩比較：外層迴圈固定一個區間，內層迴圈掃過其餘所有區間，只要發現重疊就合併，合併之後整個陣列狀態改變了，必須重新從頭再掃一輪，直到某一輪完全沒有發生合併為止。這個做法每一輪的比較是 <code>O(n)</code>，最壞情況下（例如區間刻意排成每輪只合併一對）需要 <code>O(n)</code> 輪，總時間複雜度 <code>O(n&sup2;)</code>，空間上如果每輪都產生新陣列還會再疊加 <code>O(n)</code> 的額外配置。先排序再線性掃描的做法，把「判斷是否重疊」這件事從「要跟誰比都不知道、只好兩兩比」降級成「只需要跟正前方那一個比」，代價是排序的 <code>O(n log n)</code>，換來後續合併只需要 <code>O(n)</code>，總時間複雜度 <code>O(n log n)</code>，空間上只需要存放排序用的索引或結果陣列本身，<code>O(n)</code>（若允許原地排序則可以更省）。從 <code>O(n&sup2;)</code> 降到 <code>O(n log n)</code>，差距在區間數量達到一萬筆以上時就是百倍等級的實際落差，這正是面試官最愛追問「為什麼要先排序」背後真正想聽到的理由。</p><p>第一種常見變形是<b>事件計數／掃描線計數</b>，代表題是 253 Meeting Rooms II：要回答「同一時刻最多有幾個區間同時存在」，這時候不需要合併區間本身，而是把每個區間拆成兩個事件：<code>(start, +1)</code> 代表「新增一個會議室需求」，<code>(end, -1)</code> 代表「釋出一個會議室」，把所有事件依時間排序（時間相同時，結束事件要排在開始事件之前，否則同一時刻一個會議正好結束、另一個正好開始會被誤判為需要多一間房），接著線性掃描、累加計數器，過程中出現過的最大值就是答案。這其實是 Merge Intervals 的對偶問題：Merge Intervals 關心「把重疊的區間黏成一塊」，掃描線計數關心「某個瞬間重疊了幾層」，兩者都建立在同一個「排序後掃一遍」的骨架上。</p><p>第二種常見變形是<b>雙指標求交集</b>，代表題是 986 Interval List Intersections：給兩組各自已經排序、彼此互不重疊的區間列表，求兩組之間所有重疊的部分。做法是各用一個指標 <code>i</code>、<code>j</code> 分別指向兩個列表，每一步算出重疊範圍 <code>[max(A[i].start, B[j].start), min(A[i].end, B[j].end)]</code>，如果這個範圍的起點不大於終點，就是一段有效的交集、放進答案；然後把 <code>end</code> 比較小的那個指標往前推進一格，因為那個區間已經不可能再跟後面的區間產生新的交集了。這一招同樣不需要排序（兩個列表題目已保證排序好），直接靠兩個指標各走一次，時間複雜度 <code>O(m+n)</code>，是比單一陣列掃描更進一步的「雙序列合併」模式，跟合併排序（merge sort）的合併步驟是同一個思路。</p><p>第三種常見變形是<b>插入並維持合併狀態</b>，代表題是 57 Insert Interval：給一個已經排序、互不重疊的區間列表，插入一個新區間後仍要回傳排序、合併好的結果。可以把輸入直接想成「原本的列表 + 一個新區間」再跑一次 Merge Intervals，但更有效率的寫法是善用「原本列表已經排序」這個前提，切成三段線性處理：新區間之前完全不重疊、可以直接照抄的區間；會跟新區間重疊、需要逐一吸收進來擴大新區間範圍的區間；新區間之後完全不重疊、可以直接照抄的區間，全程只需要一次 <code>O(n)</code> 掃描，不必重新排序，因為插入點本身就是靠與新區間的重疊關係動態找出來的。面試官常用這題來觀察應試者是否真的理解Merge Intervals 的本質，還是只是背了排序那個套路。</p><p>面試官常見的追問有三層：第一層，「如果區間數量多到記憶體放不下，要怎麼合併？」——答案是外部排序（external sort）先把資料切成可放進記憶體的區塊分別排序，再用類似 986 雙指標合併的方式做多路合併（k-way merge），本質上跟今天的雙指標交集是同一招的延伸。第二層，「如果區間會不斷動態新增、刪除，要怎麼即時查詢重疊？」——這時候排序＋線性掃描已經不夠用，需要能動態維護、支援對數時間插入與查詢的結構，對應到 11/28 學過的 Augmented Interval Tree（區間樹）；Linux 核心管理 <code>vm_area_struct</code> 位址區間時用的就是這種結構，今天這組題目可以視為它的「離線、靜態」簡化版。第三層，「如果只需要知道某個時間點的重疊數量，而不是全部時間的最大值，要怎麼做到更快的單點查詢？」——這時候可以回頭用 11/20 學過的差分陣列（Difference Array）技巧：在 <code>start</code> 位置 +1、<code>end+1</code> 位置 -1，最後對差分陣列做前綴和，就能 <code>O(1)</code> 查任意時間點的重疊數，這其實就是掃描線計數法的陣列化版本。</p>",
+      "derivation_html": "<p>暴力解法的輪數上界可以這樣推：每一輪掃描只要發生任何一次合併，陣列長度就至少減少 1（兩個區間合併成一個），而陣列長度從最初的 <code>n</code> 最少會縮到 1，所以最多發生 <code>n-1</code> 次合併；如果對手刻意把資料排成「每一輪只揭露一對可以合併的區間」（例如前一輪合併後才讓下一對重疊關係浮現），就會需要 <code>O(n)</code> 輪掃描，每輪本身又是 <code>O(n)</code> 的線性掃描，相乘得到 <code>O(n&sup2;)</code>。排序解法則把「找出所有重疊關係」這件事一次性地透過排序做完：排序只需要 <code>O(n log n)</code>（基於比較的排序下界就是 <code>O(n log n)</code>，無法再更快），排序之後，「目前區間是否與前一個已確定的結果區間重疊」只需要一次比較，所以線性掃描只需要 <code>O(n)</code>，兩者相加仍由排序那項主導，總複雜度收斂在 <code>O(n log n)</code>。</p>",
+      "problems": [
+        {
+          "id": "56",
+          "title": "Merge Intervals",
+          "url": "https://leetcode.com/problems/merge-intervals/",
+          "note": "排序後線性掃描合併重疊區間，今天的核心題，時間 O(n log n)、空間 O(n)"
+        },
+        {
+          "id": "57",
+          "title": "Insert Interval",
+          "url": "https://leetcode.com/problems/insert-interval/",
+          "note": "已排序列表插入新區間並維持合併狀態，三段線性掃描，時間 O(n)、空間 O(n)"
+        },
+        {
+          "id": "253",
+          "title": "Meeting Rooms II",
+          "url": "https://leetcode.com/problems/meeting-rooms-ii/",
+          "note": "事件計數／掃描線變形，拆成 (start,+1)/(end,-1) 排序後掃描，時間 O(n log n)、空間 O(n)"
+        },
+        {
+          "id": "986",
+          "title": "Interval List Intersections",
+          "url": "https://leetcode.com/problems/interval-list-intersections/",
+          "note": "兩組已排序區間求交集，雙指標掃描，時間 O(m+n)、空間 O(m+n)（含輸出）"
+        }
+      ],
+      "tip_html": "<p>今天這組題目刻意選在「全新分類」，與 11/14 教過的加權區間排程（DP＋二分搜尋找最大價值子集合）、11/28 的 Union-Find 進階、11/20 的差分陣列、11/28 的 Augmented Interval Tree 是同一個「區間」主題家族下彼此互補的不同切面：差分陣列回答「某一點的重疊數」、掃描線計數回答「全域最大重疊數」、區間樹回答「動態資料下任意查詢」、今天的 Merge Intervals／雙指標交集則是最基本、最常見的「靜態排序後掃一遍」範式，建議複習時把這五題放在一起做完整的脈絡比較。</p>"
+    }
+  ],
+  "csapp": [
+    {
+      "chapter": "Ch.7",
+      "section": "7.10 Dynamic Linking with Shared Libraries",
+      "explanation_html": "<p>延續 1/1 的 §7.9 Loading Executable Object Files，今天進入 <b>§7.10 Dynamic Linking with Shared Libraries</b>。先回顧 §7.2 教過的靜態函式庫（static library，<code>.a</code> 檔）有三個明顯缺點：每個用到它的執行檔都會把用到的目的檔整份複製進去，造成磁碟上大量重複儲存；同一支函式庫（例如 <code>libc</code>）被上百個同時執行的程式各自載入一份到記憶體，造成執行期的重複佔用；更麻煩的是，一旦函式庫有小小的 bug 要修，所有用到它的應用程式都得重新連結（relink）才能吃到修正，在大型系統上幾乎不可行。這三個缺點合起來，就是講義上明講的「Modern Solution: Shared Libraries」要解決的問題核心。</p><p><b>共享函式庫（shared library）</b>，在 Windows 世界稱為 DLL（dynamic link library），在 Linux 上就是 <code>.so</code> 檔（shared object），它本質上仍然是目的檔，裝著程式碼與資料，差別在於它不是在編譯期被整份複製進執行檔，而是可以在<b>載入時（load-time）</b>或<b>執行期（run-time）</b>才動態地連結進應用程式。這個「動態」指的不只是時間點延後，更關鍵的是：同一份 <code>.so</code> 在磁碟上只需要存在一份，系統裡所有正在執行、都用到它的行程，可以共享同一份實體記憶體內容——這件事要完全講清楚得等到後面虛擬記憶體那幾章，但今天至少要建立「共享」這個詞在這裡不是比喻，而是真的共用同一份實體頁框的程度。</p><p>Load-time linking 的具體流程，課堂用 <code>libvector.so</code> 當範例：先用 <code>gcc -shared -o libvector.so addvec.c multvec.c</code> 把原始碼編譯成一份共享物件檔；接著編譯主程式時，連結器（<code>ld</code>）並不會把 <code>libvector.so</code> 或 <code>libc.so</code> 的內容整份塞進執行檔，而是只記錄「這裡引用了哪些符號、來自哪個共享物件」的重定位與符號表資訊，產生一份<b>部分連結（partially linked）</b>的執行檔（講義裡叫它 <code>prog2l</code>）。真正的收尾動作發生在程式被 <code>execve()</code> 執行的那一刻：loader 發現這份執行檔還掛著尚未解析的共享物件依賴，於是把控制權交給<b>動態連結器（dynamic linker，<code>ld-linux.so</code>）</b>，由它負責把 <code>libc.so</code>、<code>libvector.so</code> 的程式碼與資料映射進這個行程的位址空間、完成最後一輪重定位，這樣才真正得到一份「完全連結」、可以開始執行 <code>main()</code> 的記憶體映像。這也解釋了為什麼標準 C 函式庫 <code>libc.so</code> 在一般 Linux 系統上幾乎永遠是動態連結，而不是靜態連結進每一支程式。</p><div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#b0561a;\">部分連結 Partially Linked</b>　連結器在編譯期只處理完程式自己內部的符號與重定位，對於來自共享函式庫、暫時無法（也不需要）確定實際位址的符號，先留下記錄、延後到載入或執行期再由動態連結器補完，這種「留一手給之後處理」的設計貫穿整個動態連結機制。</div><p>Run-time linking 則是在程式已經開始執行之後才載入函式庫，Linux 上透過 <code>&lt;dlfcn.h&gt;</code> 提供的介面完成，核心函式是 <code>dlopen()</code>（載入並連結指定的 <code>.so</code>，回傳一個 handle）、<code>dlsym()</code>（用字串名稱查出某個符號在記憶體中的實際位址，回傳函式指標）、以及 <code>dlclose()</code>（卸載這份共享函式庫）。講義特別點出三個典型應用場景：軟體發布時讓使用者自己決定要不要載入某個外掛模組、高效能 Web 伺服器依需求動態載入處理不同內容類型的模組而不必把所有功能都編進同一支常駐程式、以及執行期函式庫替換攔截（run-time library interpositioning，這部分在之後 §7.13 會整段專門講，今天只先點出這個應用方向）。</p><p>edge case 與陷阱方面有三個重點：第一，<code>dlopen()</code> 第二個參數 <code>RTLD_LAZY</code> 代表符號採「延遲綁定」，只有在真正第一次呼叫到某個符號時才去解析它的位址，如果函式庫裡其實少了某個符號，用 <code>RTLD_LAZY</code> 可能要等到程式跑到那一行才會噴錯，而不是一載入就發現；第二，多個共享函式庫之間如果提供同名符號，實際生效的是哪一個，會受到連結順序、以及是否使用 <code>RTLD_DEEPBIND</code> 等旗標影響，這正是之後 §7.13 Library Interpositioning 要系統性處理的問題；第三，每次呼叫透過 <code>.so</code> 載入的函式，都必須透過一層間接跳轉才能找到真正的位址（今天先點出「有這層間接」這件事，底層怎麼做到位置無關碼、怎麼用 GOT／PLT 實作，留給之後的 §7.12 Position-Independent Code 章節）。</p><p>與面試和實務的關聯非常直接：現代系統幾乎全面預設用動態連結，原因正是今天開頭講的三個靜態函式庫缺點——節省磁碟與記憶體、安全性更新只需要替換系統上的那一份 <code>.so</code>（例如 OpenSSL 爆出漏洞時，只要更新 <code>libssl.so</code> 不必重新編譯所有依賴它的應用程式）。但這也是資安攻防的經典切入點：<code>LD_PRELOAD</code> 環境變數可以強迫動態連結器優先載入指定的 <code>.so</code>，讓攻擊者（或除錯者）用自己準備的版本覆蓋掉標準函式庫裡的函式，這正是 run-time library interpositioning 的具體手法，也是許多 CTF 與資安面試常考的題型；同樣的機制，今年 9/19 在 Linux Kernel 這條線上從「ELF 載入器如何識別 <code>PT_INTERP</code>、如何透過 GOT／PLT 做延遲綁定」這個核心角度教過一次，今天則是從 CS:APP 教科書「使用者如何呼叫、理解動態連結 API」這個互補角度重新補齊。</p><p>最後把今天這節放回整章的脈絡：§7.9 講的是「一份已經完全連結好的執行檔，載入時記憶體裡長什麼樣子」；§7.10 則說明，如果這份執行檔裡還留著尚未解析的共享函式庫依賴，loader 會多走一段路——先交給動態連結器，讓它把需要的 <code>.so</code> 映射進來、完成最後的符號解析與重定位，才真正等同於一份「完全連結」的記憶體映像，可以開始跳進 <code>main()</code> 執行。換句話說，今天講的是 §7.9 流程裡被刻意留白、延後處理的那一段。</p>",
+      "derivation_html": "",
+      "source_label": "CMU 15-213 (Fall 2015) 第13講投影片 13-linking.pdf 第31-35頁 · dll.c 範例（逐字抄錄）",
+      "source_url": "https://www.cs.cmu.edu/afs/cs/academic/class/15213-f15/www/lectures/13-linking.pdf",
+      "source_code": "unix> gcc -shared -o libvector.so \\\n      addvec.c multvec.c\n\n/* dll.c -- CMU 15-213 Fall 2015, Lecture 13: Linking, slide 34 */\n#include <stdio.h>\n#include <stdlib.h>\n#include <dlfcn.h>\n\nint x[2] = {1, 2};\nint y[2] = {3, 4};\nint z[2];\n\nint main()\n{\n    void *handle;\n    void (*addvec)(int *, int *, int *, int);\n    char *error;\n\n    /* Dynamically load the shared library that contains addvec() */\n    handle = dlopen(\"./libvector.so\", RTLD_LAZY);\n    if (!handle) {\n        fprintf(stderr, \"%s\\n\", dlerror());\n        exit(1);\n    }\n\n    /* Get a pointer to the addvec() function we just loaded */\n    addvec = dlsym(handle, \"addvec\");\n    if ((error = dlerror()) != NULL) {\n        fprintf(stderr, \"%s\\n\", error);\n        exit(1);\n    }\n\n    /* Now we can call addvec() just like any other function */\n    addvec(x, y, z, 2);\n    printf(\"z = [%d %d]\\n\", z[0], z[1]);\n\n    /* Unload the shared library */\n    if (dlclose(handle) < 0) {\n        fprintf(stderr, \"%s\\n\", dlerror());\n        exit(1);\n    }\n    return 0;\n}",
+      "tip_html": "<p>呼應今年 9/19 在 Linux Kernel 這條線教過的「動態連結器：PT_INTERP／GOT-PLT／延遲綁定」——那次講的是核心載入器怎麼認出一支執行檔需要動態連結器、怎麼透過 ELF 的 <code>PT_INTERP</code> segment 找到 <code>ld-linux.so</code>；今天則是從應用層往下看同一件事：<code>dlopen()</code>／<code>dlsym()</code> 這組 API 讓使用者層級的程式主動要求做同樣的事情。兩者合起來，才是「動態連結」從核心到應用的完整路徑。下一節 §7.11 會接著講應用程式如何從自己的程式碼裡載入、連結共享函式庫的細節。</p>"
+    }
+  ],
+  "linux": [
+    {
+      "topic": "第18週 Memory Barrier 實務篇：x86 TSO 與 ARM Relaxed Model、Acquire/Release 語意、DMA Barrier 與 MMIO 順序保證（接續 1/1 的 RTOS Hoare/Mesa 與 CSP 路線）",
+      "explanation_html": "<p>接續 1/1 教到的成大進度表第18週項目 7「RTOS 的關鍵轉折：Hoare 與 Mesa 之爭，及重啟 CSP 路線」，今天往下推進到項目 8：<b>Memory Barrier</b>。這個主題 12/22～12/24 其實已經教過一輪（LKMM／herd7 litmus test 工具鏈、x86 上 <code>smp_mb()</code> 的實際組譯），但那一輪聚焦在「理論工具」與「單一架構（x86）的具體實作」；今天換一個實務角度繼續往下挖——不同 CPU 架構的記憶體一致性模型到底差多少、barrier 分成哪些彼此不重疊的類別、以及同一份 barrier 在 x86 與 ARM 上編譯出來的指令為什麼完全不同。這份內容主要參考 Davidlohr Bueso 在 ELC 2016 的講義《Memory Barriers in the Linux Kernel: Semantics and Practices》，以及 Will Deacon（ARM）的《From Weak to Weedy: Effective Use of Memory Barriers in the ARM Linux Kernel》，兩份都是成大課程進度表第18週指定教材。</p><p>先複習並延伸「記憶體一致性模型（memory consistency model）」：多數現代多核系統是 coherent（同一個位址的快取會透過協定保持一致）但不是 consistent（不同位址之間的操作順序沒有被強制保證）。Lamport 在 1979 年定義的 <b>Sequential Consistency（SC）</b> 是「任何一次執行的結果，都等同於某種把所有 CPU 的操作交錯排成一個全域順序的結果，而且每顆 CPU 自己的操作仍照程式順序排列」——這是程式設計師最直覺、最想要的理想世界，但現實中的 CPU 為了效能，幾乎沒有一個真正做到完整的 SC。</p><div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#2c7357;\">TSO Total Store Order</b>　x86（Intel／AMD）與 SPARC 採用的一致性模型，比 SC 稍微寬鬆：只允許「後面的讀取被搬到前面的寫入之前」（load 可以跟更早的 store 重排序），其餘順序大致維持，因此 x86 上很多「忘記加 barrier」的程式碼不容易出錯，但不代表完全沒事——正是今天接下來要示範的 store buffer 例子。</div><p>x86／SPARC 屬於 TSO，ARM／Power／Tilera／Alpha 則屬於<b>Relaxed Model（寬鬆模型）</b>——只要沒有顯式的 barrier 指令介入，幾乎任何讀寫順序都可能被硬體或編譯器打散重排，這也是今天要強調的重點：「同一份用 <code>smp_mb()</code> 寫的核心程式碼，在 TSO 架構上可能本來就幾乎不太需要額外保護，搬到 Relaxed 架構上卻可能立刻暴露出隱藏的競態」。具體的重排現象可以用 Bueso 講義裡的「flagship example」說明：兩個共享變數 <code>A = 0, B = 0</code>，CPU0 執行 <code>A = 1; x = B;</code>，CPU1 同時執行 <code>B = 1; y = A;</code>。在 Sequential Consistency 下，<code>(x, y)</code> 照邏輯只可能是 <code>(1,0)</code>、<code>(0,1)</code> 或 <code>(1,1)</code> 三種結果，但在 TSO（含 x86）上，因為每顆 CPU 會先把自己的寫入放進一個私有的 <b>store buffer</b>、還沒真正送進快取就去讀其他變數，確實可能觀察到第四種、邏輯上不該出現的結果 <code>(x, y) = (0, 0)</code>——兩顆 CPU 都先把自己的寫入暫存起來、再去讀對方的舊值，誰也看不到對方剛寫的東西。</p><p>逐步拆解這個反直覺結果為什麼會發生：CPU0 執行 <code>A = 1</code> 時，這個寫入先進了 CPU0 自己的 store buffer，還沒 commit 到全域可見的快取／記憶體；緊接著 CPU0 去讀 <code>B</code>，這時候如果 CPU1 也還沒把 <code>B = 1</code> commit 出去，CPU0 讀到的就是 <code>B</code> 的舊值 0。對稱地，CPU1 執行 <code>B = 1</code> 也先進了自己的 store buffer，再讀 <code>A</code> 時同樣可能讀到舊值 0。要修正這個問題，Bueso 講義給的解法是在各自的寫入與讀取之間插入一道 <b>&lt;MB&gt;</b>（memory barrier）：強迫 CPU 在繼續往下讀取之前，先把 store buffer 裡的寫入真正 flush 出去、讓對方可見，這正是 <code>smp_mb()</code> 存在的根本理由——它保證的不是「我的程式碼變快」，而是「我這邊的寫入，在我繼續做下一步讀取之前，一定已經讓其他 CPU 看得到」。edge case 要注意的是：這種重排序只會發生在<b>不同位址</b>之間，同一個位址上的讀寫，所有主流架構都保證維持程式順序，否則連單執行緒本身的正確性都保不住——這也呼應了 12/20 附近提過「CPU 做最佳化時只保證單執行緒正確性，並不知道程式是不是多執行緒」這個原則。</p><div style=\"margin:10px 0;padding:10px 14px;border:1px dashed #e2ddd0;border-radius:4px;font-size:13px;line-height:1.6;color:#7a766b;\"><b style=\"color:#2c7357;\">Acquire/Release 語意</b>　比完整的 smp_mb() 更輕量的「單向 barrier」：acquire 保證「它之後的存取不會被重排到它之前」，release 保證「它之前的存取不會被重排到它之後」，兩者必須成對使用（pairing）才有意義——release 端先把臨界區內所有寫入都確定可見，acquire 端才能安全地讀到那些寫入。spin_lock()／spin_unlock() 內部就是靠類似 cmpxchg_acquire／smp_store_release 的語意實作，比起無差別地擋住所有重排序的完整 barrier，acquire/release 通常能對應到更便宜的硬體指令（例如 ARM 的 ldar／stlr）。</div><p>今天真正補上、12/22～12/24 那輪還沒講到的新內容，是 <b>DMA barrier 與 SMP barrier 分屬不同類別</b>這件事。kernel.org 的 wrapper 文件明確指出，<code>dma_rmb()</code>／<code>dma_wmb()</code>／<code>dma_mb()</code> 是設計給「CPU 與 DMA 裝置共享的一致性記憶體（consistent memory）」使用，跟專門處理「CPU 與 CPU 之間」順序的 <code>smp_mb()</code> 是兩回事；文件用一個描述子（descriptor）的例子說明典型用法：CPU 確認自己已經拿到某個描述子的擁有權之後，要先呼叫 <code>dma_rmb()</code> 才能讀取裡面的資料，避免讀到裝置還沒寫完的內容；而 CPU 寫完資料、要把擁有權交還給裝置之前，要先呼叫 <code>dma_wmb()</code>，確保資料確實寫入完成之後，裝置才會看到擁有權的轉移。文件也特別強調一句話：「<code>dma_*()</code> barrier 並不對 MMIO（memory-mapped I/O）區域的存取提供任何順序保證」——換句話說，跟裝置溝通用的暫存器存取（<code>readX()</code>／<code>writeX()</code>）有它自己另一整套順序規則，不能套用 DMA barrier 的保證。</p><p><code>readX()</code>／<code>writeX()</code>（針對用 <code>ioremap()</code> 等方式映射出來的預設 I/O 屬性記憶體）本身其實內建了五項順序保證：同一個周邊裝置的所有 <code>readX()</code>／<code>writeX()</code> 彼此之間維持順序；某 CPU 持有自旋鎖時發出的 <code>writeX()</code>，一定排在另一個 CPU 之後取得同一把鎖才發出的 <code>writeX()</code> 之前；<code>writeX()</code> 會等同一執行緒先前對一般記憶體的寫入完成後才送出，確保 DMA 緩衝區內容在觸發傳輸前已經可見；<code>readX()</code> 會在同一執行緒之後的一般記憶體讀取開始之前完成，避免讀到過時的 DMA 資料；<code>readX()</code> 也會在同一執行緒之後的 delay loop 開始之前完成，藉此保證兩次寫入之間至少間隔一段硬體要求的時間。相對地，<code>readX_relaxed()</code>／<code>writeX_relaxed()</code> 只保留「同一執行緒對同一裝置維持順序」這一條最弱的保證，其餘四項全部不保證，換取更好的效能——這正是「保證越多、指令越貴；保證越少、越容易寫出隱藏 bug」這個取捨在 I/O 層的具體體現。</p><p>最後看 ARM 這一側的具體對應（來自 Deacon 的講義）：ARMv7 架構定義了三種 barrier 指令——<code>dmb</code>（ensure ordering of memory accesses，確保記憶體存取的順序）、<code>dsb</code>（ensure completion of memory accesses，確保記憶體存取真正完成，而不只是順序正確）、<code>isb</code>（pipeline flush and context synchronisation，清空管線並做上下文同步，用於指令串流本身的同步）。Linux 的 barrier wrapper 在 ARM 上的對應規則是：<code>smp_*()</code> 系列編譯成 <code>dmb [sy]</code>（SMP 情境）；<code>rmb()</code>／<code>[w]mb()</code> 編譯成 <code>dsb [sy]</code>（DMA 情境，必要時還要加上 outer sync）。這解釋了為什麼同一份寫著 <code>smp_mb()</code> 的核心程式碼，在 x86 上可能編譯成一條 <code>lock</code> 前綴指令或 <code>mfence</code>，在 ARM 上卻編譯成完全不同的 <code>dmb</code> 指令——wrapper 這一層存在的價值，就是讓寫核心程式碼的人不必關心「這台機器到底是哪種架構」，只需要表達「我要的順序保證是哪一種」，交給編譯器與架構層的標頭檔去決定該產生哪一條真正的硬體指令。</p><p>面試與實務上的意義：這類知識是撰寫 lock-free 資料結構、RCU、以及跨平台裝置驅動程式時最常見的 bug 來源，標準的追問是「為什麼一段在 x86 上測試起來完全正常的並行程式碼，移植到 ARM 上就出現詭異的競態」——標準答案正是今天的核心重點：x86 的 TSO 模型天生提供比 ARM 的 Relaxed Model 更強的隱性保證，許多在 x86 上因為架構夠強所以「沒寫 barrier 也恰好正確」的程式碼，一旦搬到保證更弱的架構，所有被硬體悄悄補上的順序就會消失，必須靠程式碼自己明確補上 barrier 才能維持正確性。</p>",
+      "derivation_html": "",
+      "source_label": "torvalds/linux · include/asm-generic/barrier.h#L24-L83",
+      "source_url": "https://github.com/torvalds/linux/blob/master/include/asm-generic/barrier.h#L24-L83",
+      "source_code": "/* torvalds/linux · include/asm-generic/barrier.h, L24-L83 */\n/*\n * Architectures that want generic instrumentation can define __ prefixed\n * variants of all barriers.\n */\n\n#ifdef __mb\n#define mb()\tdo { kcsan_mb(); __mb(); } while (0)\n#endif\n\n#ifdef __rmb\n#define rmb()\tdo { kcsan_rmb(); __rmb(); } while (0)\n#endif\n\n#ifdef __wmb\n#define wmb()\tdo { kcsan_wmb(); __wmb(); } while (0)\n#endif\n\n#ifdef __dma_mb\n#define dma_mb()\tdo { kcsan_mb(); __dma_mb(); } while (0)\n#endif\n\n#ifdef __dma_rmb\n#define dma_rmb()\tdo { kcsan_rmb(); __dma_rmb(); } while (0)\n#endif\n\n#ifdef __dma_wmb\n#define dma_wmb()\tdo { kcsan_wmb(); __dma_wmb(); } while (0)\n#endif\n\n/*\n * Force strict CPU ordering. And yes, this is required on UP too when we're\n * talking to devices.\n *\n * Fall back to compiler barriers if nothing better is provided.\n */\n\n#ifndef mb\n#define mb()\tbarrier()\n#endif\n\n#ifndef rmb\n#define rmb()\tmb()\n#endif\n\n#ifndef wmb\n#define wmb()\tmb()\n#endif\n\n#ifndef dma_mb\n#define dma_mb()\tmb()\n#endif\n\n#ifndef dma_rmb\n#define dma_rmb()\trmb()\n#endif\n\n#ifndef dma_wmb\n#define dma_wmb()\twmb()\n#endif",
+      "tip_html": "<p>今天選的順序嚴格照成大進度表第18週的項目順序（項目 7 → 項目 8），不是為了配合 CS:APP 章節去找主題；剛好兩邊都在講「延後才確定、但延後之前要先講好規則」這件事——CS:APP 的共享函式庫把符號解析延後到載入或執行期，Memory Barrier 則是讓多顆 CPU／裝置對同一份共享記憶體的存取順序，延後到真正需要時才用 barrier 強制同步，而不是每一步都付出全域排序的代價。</p>"
+    }
+  ],
+  "sources": [
+    {
+      "label": "LeetCode 題目彙整與分類",
+      "url": "https://github.com/wisdompeak/LeetCode"
+    },
+    {
+      "label": "CS:APP 筆記（章節架構參考）",
+      "url": "https://hackmd.io/@sysprog/CSAPP"
+    },
+    {
+      "label": "owlfox CS:APP 中文筆記",
+      "url": "https://hackmd.io/@owlfox/csapptw/%2FQXOhm8FgRqmSbhGlK52Dlw"
+    },
+    {
+      "label": "CMU 15-213 (Fall 2015) 第13講：Linking 官方投影片 PDF（13-linking.pdf，Oct 13 2015，涵蓋 §7.10 Dynamic Linking with Shared Libraries）",
+      "url": "https://www.cs.cmu.edu/afs/cs/academic/class/15213-f15/www/lectures/13-linking.pdf"
+    },
+    {
+      "label": "CMU 15-213 Fall 2015 課程進度表",
+      "url": "https://www.cs.cmu.edu/afs/cs/academic/class/15213-f15/www/schedule.html"
+    },
+    {
+      "label": "成大資工系 Linux 課程進度表（第18週：多核處理器＋核心除錯）",
+      "url": "https://wiki.csie.ncku.edu.tw/linux/schedule"
+    },
+    {
+      "label": "Davidlohr Bueso, Memory Barriers in the Linux Kernel: Semantics and Practices（ELC 2016）",
+      "url": "https://elinux.org/images/a/ab/Bueso.pdf"
+    },
+    {
+      "label": "Will Deacon, From Weak to Weedy: Effective Use of Memory Barriers in the ARM Linux Kernel",
+      "url": "https://elinux.org/images/7/73/Deacon-weak-to-weedy.pdf"
+    },
+    {
+      "label": "Linux Kernel 課程影片：From Weak to Weedy（W. Deacon, ARM，The Linux Foundation／ELC）",
+      "url": "https://www.youtube.com/watch?v=6ORn6_35kKo"
+    },
+    {
+      "label": "Linux kernel memory barriers（官方 wrapper 文件，dma_* 與 readX/writeX 順序保證）",
+      "url": "https://docs.kernel.org/core-api/wrappers/memory-barriers.html"
+    },
+    {
+      "label": "torvalds/linux · include/asm-generic/barrier.h（dma_mb/dma_rmb/dma_wmb 巨集原始碼）",
+      "url": "https://github.com/torvalds/linux/blob/master/include/asm-generic/barrier.h#L24-L83"
+    }
+  ]
+}
